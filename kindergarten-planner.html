@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼儿园活动方案生成器</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #4A90E2;
+    --primary-light: #EBF3FC;
+    --primary-mid: #C5D9F2;
+    --accent: #F5A623;
+    --accent-light: #FEF7ED;
+    --success: #22C55E;
+    --success-light: #F0FDF5;
+    --danger: #EF4444;
+    --danger-light: #FEF2F2;
+    --warning: #F59E0B;
+    --warning-light: #FFFBE6;
+    --purple: #8B5CF6;
+    --purple-light: #F5F3FF;
+    --text: #334155;
+    --text-muted: #94A3B8;
+    --border: #E2E8F0;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-hover: 0 4px 20px rgba(0,0,0,0.10);
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--primary); }
+  .logo-icon {
+    width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), #6AA8F0);
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px; box-shadow: 0 2px 8px rgba(74,144,226,0.25);
+  }
+
+  /* ===== LAYOUT ===== */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .form-panel {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 24px 24px;
+    overflow-y: auto;
+    height: calc(100vh - 60px);
+    position: sticky;
+    top: 60px;
+  }
+
+  .panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-title::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .form-label em {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: normal;
+    font-weight: 400;
+    margin-left: 6px;
+  }
+  .required { color: var(--danger); }
+
+  input[type="text"], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--card);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    font-family: inherit;
+    appearance: none;
+    line-height: 1.5;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74,144,226,0.12);
+  }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .select-wrapper { position: relative; }
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 11px;
+  }
+  select { padding-right: 32px; cursor: pointer; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two-col .sub-label { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+
+  .tag-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--text-muted);
+    transition: all var(--transition);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .tag-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+  .tag-btn.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .checklist, .role-list { display: flex; flex-direction: column; gap: 4px; }
+  .check-item, .role-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    padding: 4px 0;
+    transition: color var(--transition);
+  }
+  .check-item:hover, .role-item:hover { color: var(--primary); }
+  .check-item input[type="checkbox"], .role-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .role-name {
+    margin-left: auto;
+    width: 108px;
+    font-size: 12px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .role-name:focus { outline: none; border-color: var(--primary); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(74,144,226,0.25);
+  }
+  .btn-primary:hover {
+    background: #3D7ED0;
+    box-shadow: 0 4px 14px rgba(74,144,226,0.35);
+  }
+
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover {
+    background: var(--border);
+    border-color: #CBD5E1;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    background: var(--bg);
+    color: var(--text);
+    border-color: #CBD5E1;
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(245,166,35,0.25);
+  }
+  .btn-accent:hover {
+    background: #E6970F;
+    box-shadow: 0 4px 14px rgba(245,166,35,0.35);
+  }
+
+  .btn-sm { padding: 5px 12px; font-size: 11px; border-radius: 6px; }
+  .btn-tiny { padding: 3px 8px; font-size: 10px; border-radius: 5px; }
+
+  .btn-outline-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid #FECACA;
+  }
+  .btn-outline-danger:hover {
+    background: var(--danger-light);
+    border-color: #FCA5A5;
+  }
+
+  /* ===== PREVIEW PANEL ===== */
+  .preview-panel {
+    padding: 28px 32px;
+    overflow-y: auto;
+    height: calc(100vh - 60px);
+  }
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .preview-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .preview-title::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 24px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.35; }
+  .empty-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .empty-desc { font-size: 14px; max-width: 360px; line-height: 1.8; color: var(--text-muted); }
+
+  /* ===== PLAN CARD ===== */
+  .plan-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    max-width: 960px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+  }
+
+  .plan-header {
+    background: linear-gradient(135deg, #4A90E2 0%, #6AA8F0 100%);
+    color: white;
+    padding: 28px 36px;
+  }
+  .plan-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.20);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .plan-main-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+  }
+  .plan-subtitle { font-size: 12px; opacity: 0.78; font-weight: 400; }
+  .plan-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .plan-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    opacity: 0.90;
+    background: rgba(255,255,255,0.13);
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  /* ===== PLAN SECTIONS ===== */
+  .plan-section {
+    padding: 24px 36px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    transition: background var(--transition);
+  }
+  .plan-section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .section-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .section-copy-btn {
+    position: absolute;
+    top: 24px;
+    right: 36px;
+    opacity: 0;
+    transition: opacity var(--transition);
+    font-size: 12px;
+    z-index: 5;
+  }
+  .plan-section:hover .section-copy-btn { opacity: 1; }
+
+  /* Section icon colors */
+  .s-blue   { background: #EBF3FC; color: #4A90E2; }
+  .s-orange { background: #FEF7ED; color: #F5A623; }
+  .s-green  { background: #F0FDF5; color: #22C55E; }
+  .s-purple { background: #F5F3FF; color: #8B5CF6; }
+  .s-red    { background: #FEF2F2; color: #EF4444; }
+  .s-amber  { background: #FFFBE6; color: #D97706; }
+  .s-teal   { background: #F0FDFA; color: #0D9488; }
+  .s-pink   { background: #FDF2F8; color: #BE185D; }
+  .s-gray   { background: #F8FAFC; color: #64748B; }
+
+  /* Time & Location */
+  .time-loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tlg-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: box-shadow var(--transition);
+  }
+  .tlg-card:hover { box-shadow: var(--shadow); }
+  .tlg-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .tlg-val { font-size: 15px; font-weight: 600; color: var(--text); }
+  .tlg-extra { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Objective Grid */
+  .obj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .obj-card {
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid transparent;
+    transition: box-shadow var(--transition);
+  }
+  .obj-card:hover { box-shadow: var(--shadow); }
+  .obj-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .obj-list { list-style: none; padding: 0; }
+  .obj-list li {
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 2px 0 2px 14px;
+    position: relative;
+    color: var(--text);
+  }
+  .obj-list li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+    font-size: 16px;
+    top: 0;
+    color: inherit;
+    opacity: 0.5;
+  }
+
+  /* ===== FLOW STEP CARDS ===== */
+  .flow-list { display: flex; flex-direction: column; gap: 14px; }
+  .flow-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    overflow: hidden;
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+  .flow-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+  .flow-card-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-card-bar .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    background: var(--primary-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .flow-card-bar .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .flow-card-bar .step-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .b-warm { background: #FEF7ED; color: #F5A623; }
+  .b-main { background: #EBF3FC; color: #4A90E2; }
+  .b-end  { background: #F0FDF5; color: #22C55E; }
+  .b-feature { background: #F5F3FF; color: #8B5CF6; }
+  .flow-card-bar .bar-actions { display: flex; gap: 4px; }
+  .flow-card-body { padding: 14px 18px 16px; }
+  .flow-card-body .fc-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .fc-row .fc-field { display: flex; flex-direction: column; gap: 3px; }
+  .fc-field .fc-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .fc-field .fc-val { font-size: 13px; color: var(--text); font-weight: 500; }
+  .flow-card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+  .flow-card-warn {
+    font-size: 12px;
+    color: var(--warning);
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    background: var(--warning-light);
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .flow-add { margin-top: 8px; }
+
+  /* ===== MATERIALS TABLE ===== */
+  .mat-cat-section { margin-bottom: 18px; }
+  .mat-cat-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mat-cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .md-teach  { background: #4A90E2; }
+  .md-consum { background: #F5A623; }
+  .md-venue  { background: #22C55E; }
+  .md-parent { background: #8B5CF6; }
+
+  .mat-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .mat-table th {
+    text-align: left;
+    padding: 9px 14px;
+    background: var(--bg);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  .mat-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mat-table tr:last-child td { border-bottom: none; }
+  .mat-table tr:hover td { background: var(--bg); }
+  .mat-table .mat-step {
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+  .mat-table .mat-alt {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ===== STAFF CARDS ===== */
+  .staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .staff-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--card);
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+  .staff-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+  .staff-role {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .staff-role-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .staff-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .staff-duty-group { margin-bottom: 8px; }
+  .staff-duty-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .staff-duties { list-style: none; padding: 0; }
+  .staff-duties li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2px 0 2px 14px;
+    position: relative;
+    line-height: 1.7;
+  }
+  .staff-duties li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-size: 9px;
+    top: 3px;
+  }
+
+  /* ===== SAFETY ===== */
+  .safety-list { display: flex; flex-direction: column; gap: 10px; }
+  .safety-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--danger-light);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: box-shadow var(--transition);
+  }
+  .safety-item:hover { box-shadow: var(--shadow); }
+  .safety-num {
+    width: 24px;
+    height: 24px;
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .safety-body { font-size: 13px; line-height: 1.75; flex: 1; }
+  .safety-ttl { font-weight: 600; color: #DC2626; margin-bottom: 4px; }
+  .safety-desc { color: var(--text-muted); }
+
+  /* ===== PARENT NOTICE ===== */
+  .notice-wrap {
+    background: #FFFBE6;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .notice-hd {
+    font-size: 14px;
+    font-weight: 600;
+    color: #92400E;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .notice-intro {
+    font-size: 13px;
+    color: #78350F;
+    line-height: 1.85;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(146,64,14,0.15);
+  }
+  .notice-items { list-style: none; padding: 0; }
+  .notice-items li {
+    font-size: 13px;
+    color: #78350F;
+    padding: 4px 0 4px 20px;
+    position: relative;
+    line-height: 1.75;
+  }
+  .notice-items li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 700;
+    top: 6px;
+  }
+
+  /* ===== ALT PLANS ===== */
+  .alt-grid { display: flex; flex-direction: column; gap: 12px; }
+  .alt-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    background: var(--bg);
+    transition: box-shadow var(--transition);
+  }
+  .alt-item:hover { box-shadow: var(--shadow); }
+  .alt-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alt-tag {
+    font-size: 11px;
+    background: var(--purple-light);
+    color: var(--purple);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+  .alt-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+  /* ===== PLAN FOOTER ===== */
+  .plan-footer {
+    padding: 16px 36px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-text { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--text);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.40);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .modal-box {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px 28px;
+    min-width: 380px;
+    max-width: 96vw;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.18);
+  }
+  .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media print {
+    .site-header, .form-panel, .preview-toolbar, .plan-footer,
+    .flow-card-bar .bar-actions, .flow-add, .section-copy-btn,
+    .notice-hd .btn { display: none !important; }
+    .main-layout { display: block; }
+    .preview-panel { padding: 0; height: auto; }
+    .plan-card { box-shadow: none; border: none; max-width: 100%; }
+    body { background: white; }
+  }
+
+  @media (max-width: 1024px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .form-panel {
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-panel { height: auto; }
+    .obj-grid { grid-template-columns: 1fr; }
+    .time-loc-grid { grid-template-columns: 1fr; }
+    .staff-grid { grid-template-columns: 1fr; }
+    .plan-section { padding: 20px 20px; }
+    .plan-header { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-icon">🌈</div>
+    幼儿园活动方案生成器
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-accent" onclick="exportDocument()">📄 生成文档</button>
+    <button class="btn btn-secondary" onclick="copyFullPlan()">📋 复制全文</button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ 打印</button>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <aside class="form-panel">
+    <div class="panel-title">活动参数设置</div>
+
+    <div class="form-group">
+      <label class="form-label">活动主题 <span class="required">*</span><em>决定所有内容基调</em></label>
+      <input type="text" id="theme" placeholder="如：探索海洋世界主题科学节" value="六一儿童节亲子运动会">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">活动内容概述 <span class="required">*</span><em>全方案总纲，影响所有模块生成</em></label>
+      <textarea id="overview" rows="6" placeholder="用1-2段话描述本次活动的核心主旨、特色亮点和整体形式。后续所有模块将基于此概述生成。&#10;&#10;示例：本次"六一儿童节亲子运动会"面向中班幼儿，以亲子竞技游戏、才艺表演展示、颁奖纪念品为核心亮点，通过两小时丰富环节在操场呈现一场安全有趣的专属活动。整体设计以幼儿为主体，强调互动参与与能力发展；家长为深度参与者，通过亲子竞技增进家庭互动；教师为专业引导者，全程把控节奏保障安全。"></textarea>
+      <button class="btn btn-sm" style="margin-top:6px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-mid)" onclick="autoGenOverview()">✨ 自动生成概述（基于当前参数）</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">活动类型</label>
+      <div class="tag-group" id="typeGroup">
+        <button class="tag-btn active" data-val="节日庆典" onclick="selectTag(this,'typeGroup')">节日庆典</button>
+        <button class="tag-btn" data-val="亲子活动" onclick="selectTag(this,'typeGroup')">亲子活动</button>
+        <button class="tag-btn" data-val="户外运动" onclick="selectTag(this,'typeGroup')">户外运动</button>
+        <button class="tag-btn" data-val="主题教学" onclick="selectTag(this,'typeGroup')">主题教学</button>
+        <button class="tag-btn" data-val="艺术创作" onclick="selectTag(this,'typeGroup')">艺术创作</button>
+        <button class="tag-btn" data-val="社会实践" onclick="selectTag(this,'typeGroup')">社会实践</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">幼儿年龄段</label>
+      <div class="tag-group" id="ageGroup">
+        <button class="tag-btn" data-val="小班（3-4岁）" onclick="selectTag(this,'ageGroup')">小班（3-4岁）</button>
+        <button class="tag-btn active" data-val="中班（4-5岁）" onclick="selectTag(this,'ageGroup')">中班（4-5岁）</button>
+        <button class="tag-btn" data-val="大班（5-6岁）" onclick="selectTag(this,'ageGroup')">大班（5-6岁）</button>
+        <button class="tag-btn" data-val="混龄" onclick="selectTag(this,'ageGroup')">混龄</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">预计人数</label>
+      <div class="two-col">
+        <div><div class="sub-label">幼儿人数</div><input type="text" id="childCount" value="60人"></div>
+        <div><div class="sub-label">家长人数</div><input type="text" id="parentCount" value="80人"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">活动时长</label>
+      <div class="select-wrapper">
+        <select id="duration">
+          <option value="1小时">1小时</option>
+          <option value="2小时" selected>2小时</option>
+          <option value="半天（约3小时）">半天（约3小时）</option>
+          <option value="全天（约6小时）">全天（约6小时）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">活动地点</label>
+      <input type="text" id="venue" value="幼儿园操场及室内活动室">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">活动日期</label>
+      <input type="text" id="actDate" value="2026年6月1日（星期一）">
+    </div>
+
+    <!-- ===== NEW: Teacher Position CHECKBOXES + Name Inputs ===== -->
+    <div class="section-label">教师职位设置 <em>(勾选即启用，填写姓名)</em></div>
+    <div class="role-list">
+      <label class="role-item">
+        <input type="checkbox" class="role-cb" data-role="主班教师" checked>
+        主班教师
+        <input type="text" class="role-name" data-role="主班教师" value="王老师" placeholder="姓名">
+      </label>
+      <label class="role-item">
+        <input type="checkbox" class="role-cb" data-role="配班教师" checked>
+        配班教师
+        <input type="text" class="role-name" data-role="配班教师" value="李老师" placeholder="姓名">
+      </label>
+      <label class="role-item">
+        <input type="checkbox" class="role-cb" data-role="保育教师" checked>
+        保育教师
+        <input type="text" class="role-name" data-role="保育教师" value="赵老师" placeholder="姓名">
+      </label>
+      <label class="role-item">
+        <input type="checkbox" class="role-cb" data-role="后勤人员">
+        后勤人员
+        <input type="text" class="role-name" data-role="后勤人员" value="" placeholder="姓名">
+      </label>
+      <label class="role-item">
+        <input type="checkbox" class="role-cb" data-role="家长志愿者" checked>
+        家长志愿者
+        <input type="text" class="role-name" data-role="家长志愿者" value="家长志愿者×3" placeholder="人数/姓名">
+      </label>
+    </div>
+
+    <div class="section-label">活动亮点/特色</div>
+    <div class="checklist">
+      <label class="check-item"><input type="checkbox" id="ck1" checked> 亲子竞技游戏</label>
+      <label class="check-item"><input type="checkbox" id="ck2" checked> 才艺表演展示</label>
+      <label class="check-item"><input type="checkbox" id="ck3"> DIY手工制作</label>
+      <label class="check-item"><input type="checkbox" id="ck4" checked> 颁奖/纪念品发放</label>
+      <label class="check-item"><input type="checkbox" id="ck5"> 美食分享环节</label>
+      <label class="check-item"><input type="checkbox" id="ck6"> 主题拍照打卡区</label>
+      <label class="check-item"><input type="checkbox" id="ck7"> 家长才艺/运动挑战</label>
+      <label class="check-item"><input type="checkbox" id="ck8"> 主题角色扮演</label>
+    </div>
+
+    <div class="section-label">特殊需求/备注</div>
+    <textarea id="special" placeholder="如：需全程录像、有花生过敏幼儿1名、雨天备案方案、现场直播等">活动全程摄影记录，雨天备用方案：移至室内大厅进行</textarea>
+
+    <button class="btn btn-primary" onclick="generatePlan()" id="genBtn">✨ 一键生成专属方案</button>
+    <div style="margin-top:8px;text-align:center;font-size:11px;color:var(--text-muted)">参数100%绑定，点击即生成可落地方案</div>
+  </aside>
+
+  <main class="preview-panel" id="previewPanel">
+    <div class="preview-toolbar">
+      <div class="preview-title">方案预览</div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">填写参数，生成专属方案</div>
+      <div class="empty-desc">所有模块深度绑定活动主题、亮点和教师团队，支持流程增删调整、物料替代方案。</div>
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" style="width:auto;padding:10px 26px" onclick="generatePlan()">✨ 立即生成</button>
+      </div>
+    </div>
+
+    <div id="planOutput" style="display:none"></div>
+  </main>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox" onclick="event.stopPropagation()"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ UTILS ============ */
+function selectTag(el, gid) {
+  document.querySelectorAll('#'+gid+' .tag-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function getTag(gid) {
+  const a = document.querySelector('#'+gid+' .tag-btn.active');
+  return a ? a.dataset.val : '';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ============ READ PARAMS ============ */
+function readFeatures() {
+  var out = [];
+  if(document.getElementById('ck1').checked) out.push('亲子竞技游戏');
+  if(document.getElementById('ck2').checked) out.push('才艺表演展示');
+  if(document.getElementById('ck3').checked) out.push('DIY手工制作');
+  if(document.getElementById('ck4').checked) out.push('颁奖纪念品');
+  if(document.getElementById('ck5').checked) out.push('美食分享');
+  if(document.getElementById('ck6').checked) out.push('主题拍照打卡');
+  if(document.getElementById('ck7').checked) out.push('家长挑战赛');
+  if(document.getElementById('ck8').checked) out.push('角色扮演');
+  return out;
+}
+function readRoles() {
+  var roles = [];
+  document.querySelectorAll('.role-cb:checked').forEach(function(cb){
+    var role = cb.dataset.role;
+    var nameEl = document.querySelector('.role-name[data-role="'+role+'"]');
+    var name = nameEl ? nameEl.value.trim() : '';
+    roles.push({ role: role, name: name || role });
+  });
+  return roles;
+}
+function readParams() {
+  return {
+    theme:       document.getElementById('theme').value.trim() || '趣味亲子活动',
+    type:        getTag('typeGroup') || '节日庆典',
+    age:         getTag('ageGroup') || '中班（4-5岁）',
+    childCount:  document.getElementById('childCount').value.trim() || '60人',
+    parentCount: document.getElementById('parentCount').value.trim() || '60人',
+    duration:    document.getElementById('duration').value,
+    venue:       document.getElementById('venue').value.trim() || '幼儿园',
+    actDate:     document.getElementById('actDate').value.trim() || '待定',
+    roles:       readRoles(),
+    special:     document.getElementById('special').value.trim() || '',
+    features:    readFeatures(),
+    overview:    document.getElementById('overview').value.trim() || '',
+  };
+}
+
+/* ============ OVERVIEW（活动内容概述：全方案总纲） ============ */
+function buildOverview(d) {
+  var theme = d.theme, type = d.type, age = d.age, f = d.features, special = d.special;
+  var venue = d.venue;
+
+  // 第一段：核心主旨 + 特色亮点 + 整体形式
+  var p1 = '';
+  if(type==='节日庆典') p1 += '在节日氛围中，';
+  else if(type==='亲子活动') p1 += '以亲子共融为纽带，';
+  else if(type==='户外运动') p1 += '在自然与运动中，';
+  else if(type==='主题教学') p1 += '以主题探究为线索，';
+  else if(type==='艺术创作') p1 += '以艺术表达为载体，';
+  else if(type==='社会实践') p1 += '在真实社会场景中，';
+
+  p1 += '本次"'+theme+'"活动面向'+age+'幼儿设计，以'+(f.length>0?f.join('、'):'多元互动')+'为核心亮点，';
+  var durMap = {'1小时':'在紧凑的一小时内完成集中体验','2小时':'通过两小时的丰富环节实现多元互动','半天（约3小时）':'在半日活动中深度沉浸体验','全天（约6小时）':'贯穿全天的沉浸式深度体验'};
+  p1 += (durMap[d.duration]||'通过精心设计的环节')+'，融合'+type+'特征，在'+venue+'呈现一场安全、有趣、有教育价值的专属活动。';
+
+  // 第二段：深层目的 + 三方参与定位
+  var p2 = '整体设计以幼儿为主体——'+(age.indexOf('小班')>-1?'强调感知体验与情绪愉悦':age.indexOf('大班')>-1?'鼓励自主探索与团队协作':'注重互动参与与能力发展')+'；家长为深度参与者——通过'+(f.includes('亲子竞技游戏')?'亲子竞技':f.includes('家长挑战赛')?'家长挑战':'亲子陪伴')+'增进家庭互动；教师为专业引导者——全程把控节奏、保障安全、观察记录。活动各环节围绕"'+theme+'"这一主线展开，力求让每位幼儿都有收获、每位家长都有参与、每位教师都有把控。';
+  if(special) p2 += ' 本次活动特别关注：'+special+'。';
+
+  return {p1:p1, p2:p2};
+}
+
+/* ============ OVERVIEW HELPERS ============ */
+function extractOverviewHints(overview, roleFilter, keywords) {
+  if(!overview) return [];
+  return keywords.filter(function(kw){ return overview.indexOf(kw)>-1; });
+}
+function extractOverviewFlavor(overview) {
+  // Return a short flavor phrase from the overview for use in sub-descriptions
+  if(!overview) return '';
+  // Take first sentence or first 20 chars as flavor
+  var first = overview.split(/[。！？\n]/)[0].trim();
+  if(first.length>40) first = first.substring(0,40)+'…';
+  return first;
+}
+
+/* ============ OBJECTIVES（精简版） ============ */
+function buildObjectives(d) {
+  var theme = d.theme, f = d.features;
+  var map = {
+    '小班（3-4岁）': {
+      child: [
+        '在"'+theme+'"中感受集体活动的欢乐氛围',
+        '跟随指令完成简单动作，发展粗大运动能力',
+        '学会等待和轮流，建立初步规则意识'
+      ],
+      parent: [
+        '在"'+theme+'"中增进亲子信任与默契',
+        '了解孩子在集体环境中的真实表现',
+        '掌握适合3-4岁幼儿的互动游戏方法'
+      ],
+      teacher: [
+        '把控小班适宜的活动节奏，避免过度疲劳',
+        '全场保障安全，重点关注情绪与如厕',
+        '捕捉成长瞬间并记录反馈家长'
+      ]
+    },
+    '中班（4-5岁）': {
+      child: [
+        '深度参与"'+theme+'"各环节，积累多元体验',
+        '在'+(f.slice(0,2).join('、')||'互动')+'中发展团队协作',
+        '勇于展示自己，提升自信心与表达欲'
+      ],
+      parent: [
+        '亲身参与"'+theme+'"，与孩子留下专属回忆',
+        '感受以游戏为中心的教育理念与氛围',
+        f.includes('亲子竞技游戏')?'在亲子竞技中读懂孩子的学习特点与优势':'通过观察发现孩子的社交和语言发展'
+      ],
+      teacher: [
+        '将"'+theme+'"渗透至每个环节，保持整体一致性',
+        f.includes('才艺表演展示')?'提前排练节目，确保展示质量':'设计互动站点，保证全员参与无冷场',
+        '有效管理活动秩序，平衡安全与体验'
+      ]
+    },
+    '大班（5-6岁）': {
+      child: [
+        '在"'+theme+'"中担任小助手/小主持，锻炼领导力',
+        '完成有挑战的任务，积累成就感',
+        '以主动积极的状态展现综合成长'
+      ],
+      parent: [
+        '见证孩子在"'+theme+'"中的综合成长',
+        '获取幼小衔接相关信息，做好心理准备',
+        '与孩子共同完成亲子任务'
+      ],
+      teacher: [
+        '设计让大班幼儿主导的"'+theme+'"活动结构',
+        '拍摄有纪念价值的影像，制作成长回忆',
+        '借活动契机深化幼小衔接沟通'
+      ]
+    },
+    '混龄': {
+      child: [
+        '在"'+theme+'"中学习照顾比自己小的同伴',
+        '通过观察模仿大龄同伴提升能力',
+        '体验不同年龄玩伴互动，拓展社会交往'
+      ],
+      parent: [
+        '理解混龄设计背后的教育价值',
+        '观察不同年龄孩子在互动中的自然协作',
+        '支持孩子在混龄群体中的融合成长'
+      ],
+      teacher: [
+        '设计兼顾3-6岁不同能力层次的环节',
+        '重点保障小龄幼儿的安全和参与',
+        '引导大龄幼儿发挥榜样示范作用'
+      ]
+    }
+  };
+  return map[d.age] || map['中班（4-5岁）'];
+}
+
+/* ============ FLOW STEPS (editable card format) ============ */
+function getAgePerformance(age) {
+  var m = {
+    '小班（3-4岁）': '歌唱、律动、儿歌',
+    '中班（4-5岁）': '歌唱、舞蹈、情景剧',
+    '大班（5-6岁）': '舞蹈、朗诵、器乐、主题情景剧',
+    '混龄': '混龄合作表演'
+  };
+  return m[age]||'才艺表演';
+}
+
+function buildFlowSteps(d) {
+  var theme = d.theme, f = d.features, age = d.age;
+  var hasGame = f.includes('亲子竞技游戏'), hasPerf = f.includes('才艺表演展示');
+  var hasDIY = f.includes('DIY手工制作'), hasAward = f.includes('颁奖纪念品');
+  var hasFood = f.includes('美食分享'), hasPhoto = f.includes('主题拍照打卡');
+  var hasParentC = f.includes('家长挑战赛'), hasRole = f.includes('角色扮演');
+
+  var ageNote = ({
+    '小班（3-4岁）': '小班幼儿注意力8-10分钟，单环节不超过10分钟',
+    '中班（4-5岁）': '中班幼儿可持续专注15分钟，竞技控制在2轮以内',
+    '大班（5-6岁）': '大班可适度增加挑战，鼓励自主担任小主持',
+    '混龄': '混龄分组确保每组含大班幼儿负责带领'
+  })[age]||'';
+
+  // Determine responsible roles for each step
+  var mainTeacher = d.roles.find(function(r){return r.role==='主班教师'});
+  var coTeacher = d.roles.find(function(r){return r.role==='配班教师'});
+  var careTeacher = d.roles.find(function(r){return r.role==='保育教师'});
+  var logistics = d.roles.find(function(r){return r.role==='后勤人员'});
+  var volunteer = d.roles.find(function(r){return r.role==='家长志愿者'});
+
+  var mt = mainTeacher?mainTeacher.name:'主班教师';
+  var ct = coTeacher?coTeacher.name:'配班教师';
+  var cr = careTeacher?careTeacher.name:'保育教师';
+  var lg = logistics?logistics.name:'后勤人员';
+  var vl = volunteer?volunteer.name:'家长志愿者';
+
+  // Map duration to template
+  var templates = {
+    '1小时': [
+      {time:'9:00',dur:'8分钟',phase:'warm',
+       title: '"'+theme+'"入场签到与热身',
+       desc: '家长携幼儿入场，签到并领取"'+theme+'"主题活动腕带和手册。播放主题背景音乐，教师带领全体做简单热身律动。',
+       resp: ct+'负责引导入场，'+cr+'负责签到发放',
+       feat: hasPhoto?['主题拍照打卡']:[],
+       warn: ageNote },
+      {time:'9:08',dur:'12分钟',phase:'warm',
+       title: '"'+theme+'"开场仪式',
+       desc: '主持教师宣布"'+theme+'"正式开始，介绍活动流程；'+(hasPerf?'各班代表进行1-2分钟节目展示，提升氛围。':'全体幼儿与家长共同完成主题互动，营造节日感。'),
+       resp: mt+'主持，全员参与',
+       feat: hasPerf?['才艺表演展示']:[],
+       warn: '' },
+      {time:'9:20',dur:'25分钟',phase:'main',
+       title: buildMainTitle1(d),
+       desc: buildMainDesc1(d),
+       resp: '各站点1名教师负责，'+vl+'协助',
+       feat: f.slice(0,2),
+       warn: '严格清点人数，每站教师确认幼儿安全后方可轮换' },
+      {time:'9:45',dur:'10分钟',phase:'end',
+       title: '"'+theme+'"收尾'+(hasAward?'颁奖':'留念'),
+       desc: (hasAward?'向所有参与幼儿颁发"'+theme+'"专属纪念奖章/证书；':'')+'全体合影留念，教师总结活动亮点，家长有序离场。'+(hasPhoto?'打卡区开放10分钟自由拍照。':''),
+       resp: mt+'主持，'+cr+'清点离场人数',
+       feat: hasAward?['颁奖纪念品']:[],
+       warn: '离场前确认每位幼儿已交接到家长手中' }
+    ],
+    '2小时': [
+      {time:'9:00',dur:'15分钟',phase:'warm',
+       title: '入场签到 · "'+theme+'"主题布景',
+       desc: '家长携幼儿有序入场，签到并领取主题活动腕带、家庭号码牌、活动手册。引导至各班区域就坐，播放"'+theme+'"背景音乐。'+(hasPhoto?'入口设置主题拍照打卡区。':''),
+       resp: ct+'、'+cr+'各负责一侧入场引导',
+       feat: hasPhoto?['主题拍照打卡']:[],
+       warn: ageNote },
+      {time:'9:15',dur:'20分钟',phase:'warm',
+       title: '开场仪式 · '+(hasPerf?'才艺展示':'主题导入'),
+       desc: hasPerf
+         ? '主持教师宣布"'+theme+'"活动开始，各班代表依次上台展示与主题相关的'+getAgePerformance(age)+'节目，家长在台下加油助威。'
+         : '主持教师用互动提问方式导入"'+theme+'"主题，激发幼儿兴趣；全体完成主题热身律动，为后续活动预热。',
+       resp: mt+'主持，配合音响操作',
+       feat: hasPerf?['才艺表演展示']:[],
+       warn: hasPerf?'表演前确认幼儿已熟悉节目，备好服装道具':'' },
+      {time:'9:35',dur:'35分钟',phase:'main',
+       title: buildMainTitle1(d),
+       desc: buildMainDesc1(d),
+       resp: '全体教师分站点负责，'+vl+'协助维序',
+       feat: f.slice(0,2),
+       warn: '每站教师全程在场；'+(age.includes('小班')?'小班幼儿每15分钟休息补水一次':'及时关注幼儿疲劳信号') },
+      {time:'10:10',dur:'25分钟',phase:'main',
+       title: buildMainTitle2(d),
+       desc: buildMainDesc2(d),
+       resp: mt+'全程跟进，'+cr+'保障补水如厕',
+       feat: f.slice(2,4),
+       warn: hasDIY?'剪刀等工具由教师全程看管，幼儿使用须有成人在旁':'' },
+      {time:'10:35',dur:'15分钟',phase:'end',
+       title: '"'+theme+'"'+(hasAward?'颁奖典礼':'成果展示'),
+       desc: (hasAward?'宣读"'+theme+'"各项获奖名单，为每位幼儿颁发参与纪念品；':'集中展示幼儿在"'+theme+'"中的作品和成果，')+'发表简短总结感言，全体合影。',
+       resp: mt+'主持颁奖，'+cr+'逐一清点离场',
+       feat: hasAward?['颁奖纪念品']:[],
+       warn: '' },
+      {time:'10:50',dur:'10分钟',phase:'end',
+       title: '有序离场',
+       desc: '教师引导幼儿排队，按家庭逐一离场；'+(cr||'保育教师')+'负责区域清查，确认无幼儿遗留。'+(hasFood?'美食分享区最后开放，家长可携带孩子自取。':''),
+       resp: '全员岗位保持至最后一位幼儿离场',
+       feat: hasFood?['美食分享']:[],
+       warn: '离场须核实接送人身份，陌生人接送须电话确认家长' }
+    ],
+    '半天（约3小时）': [
+      {time:'8:30',dur:'20分钟',phase:'warm',
+       title: '入场 · "'+theme+'"主题签到',
+       desc: '家长携幼儿入场，签到领取主题活动包（腕带、号码牌、手册）。教师引导就坐。'+(hasPhoto?'"'+theme+'"专属打卡墙在入口开放拍摄。':''),
+       resp: ct+'引导，'+cr+'签到',
+       feat: hasPhoto?['主题拍照打卡']:[],
+       warn: ageNote },
+      {time:'8:50',dur:'25分钟',phase:'warm',
+       title: '开场仪式 · '+(hasPerf?'才艺展演':'主题导入'),
+       desc: hasPerf
+         ? '主持教师致开幕辞，宣布"'+theme+'"活动开始；各班幼儿依次上台展示'+getAgePerformance(age)+'，台下家长互动鼓励。'
+         : '主持教师用故事/游戏导入"'+theme+'"背景；全场参与主题热身互动。',
+       resp: mt+'主持',
+       feat: hasPerf?['才艺表演展示']:[],
+       warn: '' },
+      {time:'9:15',dur:'45分钟',phase:'main',
+       title: 'A轮主题活动 · '+(f[0]||'游戏竞技'),
+       desc: buildMainDesc1(d),
+       resp: '按站点分配教师，1教师:1站点',
+       feat: f.slice(0,2),
+       warn: age.includes('小班')?'小班组每20分钟安排集中如厕补水':'每环节结束前30秒提示收尾' },
+      {time:'10:00',dur:'20分钟',phase:'main',
+       title: '休息补水 · 作品展示区开放',
+       desc: '全体幼儿集中休息，补充水分；教师统一安排如厕轮换；家长可参观班级环境和"'+theme+'"主题作品展示墙。'+(hasFood?'轻食补给区同步开放。':''),
+       resp: cr+'全程负责幼儿补水如厕',
+       feat: hasFood?['美食分享']:[],
+       warn: '此环节为重要缓冲期，不压缩' },
+      {time:'10:20',dur:'40分钟',phase:'main',
+       title: 'B轮主题活动 · '+(f[1]||hasDIY?'手工创作':'亲子互动'),
+       desc: buildMainDesc2(d),
+       resp: mt+'统筹，'+ct+'机动支援',
+       feat: f.slice(2,4),
+       warn: hasDIY?'手工材料提前备足，剪刀需成人辅助使用':'' },
+      {time:'11:00',dur:'20分钟',phase:'end',
+       title: '"'+theme+'"颁奖与成果展示',
+       desc: (hasAward?'颁发"'+theme+'"专属纪念奖章/证书；':'')+'展示幼儿全程成果，拍摄班级合影；'+(hasParentC?'公布家长挑战赛结果并颁奖。':''),
+       resp: mt+'主持',
+       feat: hasAward?['颁奖纪念品']:(hasParentC?['家长挑战赛']:[]),
+       warn: '' },
+      {time:'11:20',dur:'10分钟',phase:'end',
+       title: '有序离场',
+       desc: '教师清点幼儿，逐班有序离场，核实接送人信息。',
+       resp: '全员在岗直至活动结束',
+       feat: [],
+       warn: '陌生人接送须电话确认' }
+    ],
+    '全天（约6小时）': [
+      {time:'8:30',dur:'20分钟',phase:'warm',
+       title: '晨间入园 · "'+theme+'"主题签到',
+       desc: '家长送幼儿入园，领取全天活动手册和主题腕带。'+(hasPhoto?'"'+theme+'"打卡墙开放。':'')+'教师引导晨间整理。',
+       resp: ct+'、'+cr+'分区引导',
+       feat: hasPhoto?['主题拍照打卡']:[],
+       warn: ageNote },
+      {time:'8:50',dur:'25分钟',phase:'warm',
+       title: '开幕式 · 全园集合',
+       desc: '全园集合，园长/主持致开幕辞，介绍"'+theme+'"全天活动规则和路线；'+(hasPerf?'各班幼儿首批才艺展示':'全体热身律动')+'，点燃活动氛围。',
+       resp: mt+'主持，'+ct+'负责场地秩序',
+       feat: hasPerf?['才艺表演展示']:[],
+       warn: '' },
+      {time:'9:15',dur:'60分钟',phase:'main',
+       title: '上午A区活动 · '+(f[0]||'主题竞技'),
+       desc: buildMainDesc1(d)+' 按班级/组别分批流转，确保每组有充足参与时间。',
+       resp: '各站点1名教师+1名'+vl,
+       feat: f.slice(0,2),
+       warn: '每满30分钟集中补水一次，关注幼儿体力状态' },
+      {time:'10:15',dur:'20分钟',phase:'main',
+       title: '上午休息 · 加餐补水',
+       desc: '全体幼儿集中休息，提供"'+theme+'"主题包装的水果/点心加餐；安排如厕轮换；家长参观"'+theme+'"班级文化展示墙。',
+       resp: cr+'统筹加餐及如厕',
+       feat: hasFood?['美食分享']:[],
+       warn: hasFood?'检查食品过敏登记表，过敏幼儿单独备替代食品':'' },
+      {time:'10:35',dur:'45分钟',phase:'main',
+       title: '上午B区活动 · '+(f[1]||'创意制作'),
+       desc: buildMainDesc2(d),
+       resp: mt+'巡场，'+ct+'配合',
+       feat: f.slice(2,4),
+       warn: hasDIY?'手工材料分装到位，确保每组材料充足':'以下环节重点关注幼儿参与度' },
+      {time:'11:20',dur:'10分钟',phase:'warm',
+       title: '上午收尾 · 作品整理',
+       desc: '整理活动区域，幼儿清洁双手，教师统一收集并保管幼儿作品，为午餐做准备。',
+       resp: '全体教师',
+       feat: [],
+       warn: '' },
+      {time:'11:30',dur:'60分钟',phase:'main',
+       title: '午餐 · 午休',
+       desc: '幼儿用餐、漱口、如厕，安排午休。家长可选择留园陪伴或离开，下午继续。教师照顾午休幼儿。',
+       resp: cr+'负责饮食和午休照顾',
+       feat: [],
+       warn: '过敏幼儿餐食须再次核对' },
+      {time:'13:00',dur:'70分钟',phase:'main',
+       title: '下午主题活动 · '+(f[2]||f[0]||'深度体验'),
+       desc: '下午以"'+theme+'"深度体验为主：'+(hasRole?'幼儿进入主题角色扮演情境，沉浸式体验；':'')+(hasParentC?'家长挑战赛正式开始，幼儿加油助威；':'')+(hasAward?'设置惊喜抽奖互动，保持活动热度。':'全体参与主题任务，完成全天线索收集。'),
+       resp: mt+'统筹，全体教师各司其职',
+       feat: (hasRole?['角色扮演']:[]).concat(hasParentC?['家长挑战赛']:[]),
+       warn: '下午关注幼儿疲劳度，适当降低活动强度' },
+      {time:'14:10',dur:'30分钟',phase:'end',
+       title: '"'+theme+'"颁奖盛典',
+       desc: (hasAward?'全天大颁奖：依次颁发团队奖、个人奖、最佳亲子奖等；':'全天成果集中展示；')+(hasPerf?'压轴才艺表演；':'')+'全体合影留念，大合唱收尾。',
+       resp: mt+'主持',
+       feat: hasAward?['颁奖纪念品']:[],
+       warn: '' },
+      {time:'14:40',dur:'20分钟',phase:'end',
+       title: '有序离园',
+       desc: '整理个人物品和作品，按班级有序离园；核实接送人信息，完成一对一交接。',
+       resp: '全员在岗，'+cr+'负责最终清场',
+       feat: [],
+       warn: '严格核实接送人身份，签字确认离园' }
+    ]
+  };
+  var steps = templates[d.duration] || templates['2小时'];
+  // Add feature tags to each step
+  steps.forEach(function(s){ if(!s.feat) s.feat = []; });
+  return steps;
+}
+
+function buildMainTitle1(d) {
+  var f = d.features;
+  if(f.includes('亲子竞技游戏')) return '亲子竞技 · "'+d.theme+'"主题闯关赛';
+  if(f.includes('才艺表演展示')) return '才艺展演 · "'+d.theme+'"舞台秀';
+  if(f.includes('角色扮演')) return '主题角色扮演 · 沉浸式"'+d.theme+'"体验';
+  return '"'+d.theme+'"核心主题活动';
+}
+function buildMainDesc1(d) {
+  var theme=d.theme, f=d.features;
+  if(f.includes('亲子竞技游戏')) return '围绕"'+theme+'"设置闯关站点，家长与幼儿组队挑战，教师引导裁判。通过竞技合作增进亲子默契与主题沉浸感。';
+  if(f.includes('才艺表演展示')) return '各班幼儿按序登台，展示"'+theme+'"相关节目（'+getAgePerformance(d.age)+'），家长观众席互动助威。';
+  if(f.includes('角色扮演')) return '幼儿进入"'+theme+'"角色情境，穿戴道具完成任务。家长可协助参与，增强沉浸体验。';
+  return '以"'+theme+'"为核心组织主题活动，幼儿分组参与各站点，家长陪同体验，教师巡视引导。';
+}
+function buildMainTitle2(d) {
+  var f = d.features;
+  if(f.includes('DIY手工制作')) return '亲子创作 · "'+d.theme+'"手工工坊';
+  if(f.includes('家长挑战赛')) return '家长专场 · "'+d.theme+'"挑战赛';
+  if(f.includes('美食分享')) return '美食分享 · "'+d.theme+'"品味时刻';
+  if(f.includes('主题拍照打卡')) return '定格美好 · "'+d.theme+'"打卡区';
+  if(f.includes('亲子竞技游戏')) return '亲子竞技第二轮 · 换组再战';
+  return '"'+d.theme+'"自由探索区';
+}
+function buildMainDesc2(d) {
+  var theme=d.theme, f=d.features;
+  if(f.includes('DIY手工制作')) return '亲子合作完成"'+theme+'"主题手工作品，教师备材示范，幼儿动手为主，完成后集中展示。';
+  if(f.includes('家长挑战赛')) return '家长参与"'+theme+'"趣味挑战（问答、技能比拼），幼儿场边加油，优胜者颁奖。';
+  if(f.includes('美食分享')) return '家庭携带美食集中摆台，幼儿有序取用，教师核查过敏清单确保安全。';
+  if(f.includes('主题拍照打卡')) return '开放"'+theme+'"专属拍照区，家庭依次打卡留念，定格活动高光时刻。';
+  if(f.includes('亲子竞技游戏')) return '第二轮竞技：换组再战或挑战升级，确保各组家庭均有完整体验。';
+  return '幼儿自由参观"'+theme+'"作品展区与互动站点，家长陪同讲解，教师补充延伸。';
+}
+
+/* ============ MATERIALS（简洁直接版） ============ */
+function buildMaterials(d) {
+  var theme=d.theme, f=d.features, venue=d.venue;
+  var cats = { teach:[], consum:[], venue:[], parent:[] };
+
+  // 教具类 — 可重复使用
+  cats.teach.push({name:'签到册 + 家庭号码牌', step:'入场签到', alt:'班级名册手写编号'});
+  cats.teach.push({name:'幼儿识别腕带（一人一条）', step:'全场佩戴', alt:'彩色贴纸+班级印章'});
+  if(f.includes('亲子竞技游戏')||f.includes('家长挑战赛'))
+    cats.teach.push({name:'计时器/秒表 ×2', step:'竞技环节', alt:'手机计时器App'});
+  if(f.includes('亲子竞技游戏'))
+    cats.teach.push({name:'"'+theme+'"闯关道具（套圈/沙包/接力棒/锥形桶）', step:'竞技闯关', alt:'纸板DIY+矿泉水瓶'});
+  if(f.includes('家长挑战赛'))
+    cats.teach.push({name:'家长挑战道具（问答卡/接力物/障碍标识）', step:'家长挑战赛', alt:'班级自制问答卡'});
+  if(f.includes('才艺表演展示')||f.includes('亲子竞技游戏'))
+    cats.teach.push({name:'计分板/积分贴纸', step:'竞技/表演', alt:'白板+磁铁'});
+  if(f.includes('DIY手工制作')){
+    cats.teach.push({name:'儿童安全剪刀（每桌2把）+ 胶棒', step:'手工工坊', alt:'剪刀不可替代，胶可用白乳胶分装'});
+  }
+  if(f.includes('角色扮演'))
+    cats.teach.push({name:'"'+theme+'"角色服装道具', step:'角色扮演区', alt:'纸板+彩布DIY'});
+
+  // 耗材类 — 一次性消耗
+  cats.consum.push({name:'活动手册/流程卡（人手1份）', step:'入场发放', alt:'A5卡片版节省纸张'});
+  cats.consum.push({name:'饮用水 + 一次性纸杯', step:'全程（定时补水）', alt:'鼓励自带水杯'});
+  if(f.includes('DIY手工制作')){
+    cats.consum.push({name:'"'+theme+'"手工材料包（彩纸/贴纸/颜料/毛球）', step:'手工工坊', alt:'发动家长收集废旧材料'});
+    cats.consum.push({name:'防污围裙（每桌2件）', step:'手工工坊', alt:'旧T恤/罩衣'});
+  }
+  if(f.includes('颁奖纪念品'))
+    cats.consum.push({name:'"'+theme+'"纪念奖章/证书（人手1份）', step:'颁奖环节', alt:'手工彩绘奖状+棒棒糖'});
+  if(f.includes('美食分享')){
+    cats.consum.push({name:'一次性餐盘/餐巾纸', step:'美食分享区', alt:'自带餐具减少消耗'});
+    cats.consum.push({name:'食品标签牌 + 过敏幼儿名单', step:'美食分享区', alt:'过敏名单不可替代'});
+  }
+  if(f.includes('才艺表演展示'))
+    cats.consum.push({name:'演出节目单（人手1份）', step:'才艺展演', alt:'白板书写节目列表'});
+
+  // 场地类 — 布置装饰
+  cats.venue.push({name:'"'+theme+'"横幅/背景板', step:'全场布置', alt:'手绘海报'});
+  cats.venue.push({name:'气球/彩旗/主题装饰', step:'全场（提前1天）', alt:'幼儿作品+废旧材料'});
+  cats.venue.push({name:'签到桌布及摆台', step:'签到区', alt:'现有桌椅+手工桌布'});
+  if(f.includes('亲子竞技游戏'))
+    cats.venue.push({name:'跑道/场地隔离标志（胶带/锥形桶）', step:'竞技区', alt:'粉笔画线+空水瓶'});
+  if(f.includes('主题拍照打卡')){
+    cats.venue.push({name:'"'+theme+'"拍照背景板', step:'打卡区', alt:'大块纸板+彩绘'});
+    cats.venue.push({name:'拍照道具框/贴纸', step:'打卡区', alt:'家长DIY制作'});
+  }
+  if(f.includes('才艺表演展示'))
+    cats.venue.push({name:'表演舞台防滑垫+背景板', step:'表演区', alt:'大幅画布+幼儿涂鸦拼接'});
+  if(f.includes('颁奖纪念品'))
+    cats.venue.push({name:'颁奖背景/颁奖台', step:'颁奖区', alt:'地面贴纸+横幅'});
+  if(f.includes('角色扮演'))
+    cats.venue.push({name:'"'+theme+'"主题场景布置', step:'角色扮演区', alt:'现有教室资源+纸板搭建'});
+  cats.venue.push({name:'安全围栏/引导绳/围界标识', step:'全场边界', alt:'彩带+椅子临时围挡'});
+
+  // 家长自备类
+  cats.parent.push({name:'幼儿随身水杯（已装满水）', step:'全程', alt:'—'});
+  if(f.includes('亲子竞技游戏')||venue.includes('操场')||venue.includes('户外'))
+    cats.parent.push({name:'运动鞋/宽松运动服', step:'竞技/户外环节', alt:'防滑平底鞋'});
+  if(f.includes('才艺表演展示'))
+    cats.parent.push({name:'演出服装及道具', step:'表演环节', alt:'提前与班主任确认'});
+  if(f.includes('DIY手工制作'))
+    cats.parent.push({name:'旧罩衣/围裙', step:'手工工坊', alt:'非必须'});
+  if(f.includes('美食分享'))
+    cats.parent.push({name:'自带分享美食（提前告知食材成分）', step:'美食分享区', alt:'过敏幼儿由园方备餐'});
+  if(venue.includes('操场')||venue.includes('户外')||venue.includes('广场'))
+    cats.parent.push({name:'防晒用品（帽/防晒霜）', step:'户外全程', alt:'—'});
+
+  return cats;
+}
+
+/* ============ STAFF (strictly position-matched) ============ */
+function buildStaff(d) {
+  var theme=d.theme, f=d.features;
+  return d.roles.map(function(r){
+    var duties = [];
+    switch(r.role) {
+      case '主班教师':
+        duties = [
+          {phase:'筹备期', items:[
+            '牵头策划"'+theme+'"活动全程方案，协调各部门分工',
+            '主持召开活动前碰头会，明确各岗位职责',
+            '审核物料清单和预算，确认全部到位'
+          ]},
+          {phase:'执行期', items:[
+            '全程主持"'+theme+'"活动流程，把控时间节点',
+            '协调各站点教师执行情况，处理临时调整',
+            f.includes('才艺表演展示')?'组织并指挥表演环节上台与衔接':'引导各活动站点有序推进',
+            f.includes('颁奖纪念品')?'主持颁奖环节，宣读获奖名单':'主持活动总结与合影环节'
+          ]},
+          {phase:'收尾期', items:[
+            '总结活动成效，汇总照片素材反馈家长',
+            '收集团队反馈，形成活动复盘记录'
+          ]}
+        ];
+        break;
+      case '配班教师':
+        duties = [
+          {phase:'筹备期', items:[
+            '协助主班教师准备"'+theme+'"主题活动材料',
+            '负责各站点道具布置和动线规划',
+            f.includes('才艺表演展示')?'提前排练幼儿节目，确认演出服装和道具':'设计并演练各站点互动游戏'
+          ]},
+          {phase:'执行期', items:[
+            '负责幼儿分组、排队、秩序维护',
+            '"'+theme+'"主题游戏环节现场执行',
+            '随时关注幼儿情绪波动和状态变化',
+            f.includes('才艺表演展示')?'协助幼儿上下台及服装整理':'引导幼儿积极参与各主题活动',
+            '处理活动期间的如厕和极个别情绪安抚需求'
+          ]},
+          {phase:'收尾期', items:[
+            '清点归位各站点道具和物料',
+            '协助整理活动影像资料'
+          ]}
+        ];
+        break;
+      case '保育教师':
+        duties = [
+          {phase:'筹备期', items:[
+            '活动前一日完成场地区域清洁和安全巡检',
+            '检查急救药箱物品齐全，补充消耗品',
+            '准备充足的饮用水和纸杯'
+          ]},
+          {phase:'执行期', items:[
+            '幼儿如厕、补水专项全程跟进，定时提醒',
+            f.includes('美食分享')?'核查过敏幼儿食品清单，确保单独备餐':'关注幼儿身体状态，随时应对异常情况',
+            f.includes('颁奖纪念品')?'奖品/纪念品统一保管与发放':'活动物料发放与回收',
+            '负责活动区域的实时清洁和安全隐患消除'
+          ]},
+          {phase:'收尾期', items:[
+            '活动结束后全场安全检查，确认无幼儿遗留',
+            '场地彻底清洁整理，物料回收入库',
+            '统计耗材消耗量，为下次活动提供参考'
+          ]}
+        ];
+        break;
+      case '后勤人员':
+        duties = [
+          {phase:'筹备期', items:[
+            '采购"'+theme+'"活动全部物料及装饰品',
+            '场地桌椅、音响、电源等硬件的布置和调试',
+            '配合各岗位完成活动前物资分装'
+          ]},
+          {phase:'执行期', items:[
+            '保障音响/多媒体设备正常运行',
+            '各站点物料即时补给和周转',
+            '突发设备故障的应急抢修或替代处置'
+          ]},
+          {phase:'收尾期', items:[
+            '设备拆卸、归位、检修',
+            '剩余物料盘点入库',
+            '场地恢复原状'
+          ]}
+        ];
+        break;
+      case '家长志愿者':
+        duties = [
+          {phase:'筹备期', items:[
+            '参与活动前分工说明会，了解各站点职责',
+            f.includes('主题拍照打卡')?'熟悉拍照打卡区设备操作':'熟悉活动流程和应急联络方式'
+          ]},
+          {phase:'执行期', items:[
+            '入场签到引导与人员分流',
+            '各"'+theme+'"站点协助教师执行操作',
+            '协助维持现场秩序和安全围界',
+            f.includes('主题拍照打卡')?'负责拍照打卡区摄影协助':'全程拍摄记录活动精彩瞬间'
+          ]},
+          {phase:'收尾期', items:[
+            '协助各区域物料整理和场地恢复',
+            '协助教师完成离场人数核实'
+          ]}
+        ];
+        break;
+      default:
+        duties = [{phase:'执行期', items:['参与"'+theme+'"活动执行，服从现场统一调度']}];
+    }
+    return {role: r.role, name: r.name, duties: duties, color: getRoleColor(r.role)};
+  });
+}
+function getRoleColor(role) {
+  var m = {'主班教师':'#4A90E2','配班教师':'#F5A623','保育教师':'#22C55E','后勤人员':'#8B5CF6','家长志愿者':'#0D9488'};
+  return m[role]||'#64748B';
+}
+
+/* ============ SAFETY（强联动参数） ============ */
+function buildSafety(d) {
+  var theme=d.theme, f=d.features, venue=d.venue, special=d.special,
+      age=d.age, type=d.type, duration=d.duration, overview=d.overview||'',
+      childCount=parseInt(d.childCount)||60, parentCount=parseInt(d.parentCount)||60;
+  var isOutdoor = venue.includes('操场')||venue.includes('户外')||venue.includes('广场')||venue.includes('公园')||venue.includes('绿地');
+  var isLong = duration.includes('全天')||duration.includes('6小时');
+  var isHalfDay = duration.includes('半天')||duration.includes('3小时');
+  var isSmall = age.includes('小班');
+  var isLarge = age.includes('大班');
+  var isMixed = age.includes('混龄');
+  var totalPeople = childCount + parentCount;
+
+  var plans = [];
+
+  // 1. 幼儿走失/身份识别 — 联动总人数+场地+混龄
+  var baseLost = '全员佩戴编号腕带（班级+序号），入园即发放、全程不摘下；入口设签到登记台，离场须一一核对；活动区域边界用彩带/引导绳/锥形桶明确标记。';
+  if(totalPeople>100) baseLost += ' 因总参与人数达'+totalPeople+'人，增设4名流动巡查人员分区监控，每20分钟全区域清点一次。';
+  if(isOutdoor) baseLost += ' 户外开放场地风险较高，指定3个"集合点"并提前告知所有教师和家长，一旦发现人数不符立即分三路搜寻。';
+  if(isMixed) baseLost += ' 混龄场景下，大班幼儿佩戴"小队长"臂章协助关注本组小龄幼儿位置，教师每15分钟抽查。';
+  if(isSmall) baseLost += ' 小班幼儿额外佩戴教师联系电话卡片于胸前，降低走失后联系难度。';
+  plans.push({title:'幼儿身份识别与防走失 — 基于'+totalPeople+'人·'+venue+'设定', desc:baseLost});
+
+  // 2. 意外伤害 — 联动活动类型/亮点/年龄段/场地
+  var injuryTitle = '活动过程伤害预防与处置';
+  var injuryDesc = '急救药箱2套（含碘伏、创可贴、冰袋、弹性绷带），1名持证急救教师在岗；场内设"休息观察区"（阴凉处/室内）供身体不适幼儿暂歇。';
+  if(f.includes('亲子竞技游戏')){
+    injuryTitle = '亲子竞技运动伤害专项预防';
+    injuryDesc += ' 竞技前由教师统一演示规范动作并强调规则（禁止推搡、禁止从背后拉扯）；跑步类项目铺设防滑垫；投掷类项目设安全投掷线、观众退至安全距离外；每站点地面提前检查清除石子/杂物。';
+  }
+  if(f.includes('家长挑战赛')){
+    injuryTitle += ' + 家长挑战赛';
+    injuryDesc += ' 家长挑战赛节奏快、强度高，提前设置"家长热身区"引导伸展活动，避免突发扭伤；家长区与幼儿观赛区严格隔离。';
+  }
+  if(venue.includes('操场')||venue.includes('跑道')) injuryDesc += ' 跑道/操场地面提前检查平整度，雨天湿滑则取消奔跑类项目。';
+  if(isSmall) injuryDesc += ' 小班幼儿单环节不超过10分钟，每15分钟强制补水休息。';
+  if(isLarge) injuryDesc += ' 大班幼儿挑战项目需在教师评估安全后开放，不设开放型自由挑战。';
+  if(isMixed) injuryDesc += ' 混龄分组中确保小龄幼儿挑战难度为简化版。';
+  plans.push({title:injuryTitle, desc:injuryDesc});
+
+  // 3. 天气预案 — 联动场地+时长+特殊需求
+  if(isOutdoor || special.indexOf('雨天')>-1 || special.indexOf('天气')>-1 || special.indexOf('高温')>-1){
+    var weatherTitle = '户外活动天气应变预案';
+    var weatherDesc = '';
+    if(isOutdoor) weatherDesc += venue+'为户外场地，';
+    weatherDesc += '提前48小时、24小时各查一次天气预报；';
+    if(special.indexOf('雨天')>-1||special.indexOf('室内')>-1||special.indexOf('备选')>-1){
+      weatherDesc += '特殊需求中已指定"'+(special.match(/雨天[^。]*/g)||[special])[0]+'"，严格按此方案执行；';
+    } else {
+      weatherDesc += '如预报降雨概率>60%，提前1天通知家长转为室内大厅执行，所有站点按室内版重新定位；';
+    }
+    weatherDesc += '高温天气（>32°C）：每30分钟转入阴凉处休息、补水，'; if(isHalfDay||isLong) weatherDesc += '午间设"遮阳休息区"+风扇/空调；'; else weatherDesc += '缩短户外环节、增加室内互动；';
+    weatherDesc += '大风天气：取消充气类装饰物，所有轻质道具加固或替换为纸质/布质版本。';
+    if(isSmall) weatherDesc += ' 小班幼儿体感敏感，高温时体温额外监测（额头测温1次/30分钟）。';
+    plans.push({title:weatherTitle, desc:weatherDesc});
+  }
+
+  // 4. 食品安全 — 联动美食分享+特殊需求(过敏)
+  if(f.includes('美食分享') || special.indexOf('过敏')>-1 || special.indexOf('食物')>-1 || special.indexOf('饮食')>-1){
+    var foodTitle = '食品安全与过敏专项预案';
+    var foodDesc = '活动前3天收集全班幼儿食物过敏信息、建"过敏幼儿名单"并张贴于教师手中和食品区；';
+    foodDesc += '当天所有外带食品由保育教师逐份核验成分，标记过敏原（花生/牛奶/鸡蛋/海鲜/小麦/芒果）；';
+    foodDesc += '过敏幼儿食品单独存放、单独标识、单独派发，确保不与普通食品混合；';
+    foodDesc += '食品区设洗手站（流水+皂液），幼儿取食前必须由教师带领洗手；';
+    if(special.indexOf('过敏')>-1) foodDesc += ' 特殊需求中已提及过敏事项，届时由班主任一一确认对应幼儿的替代食品已就位。';
+    foodDesc += ' 一旦发生食物过敏反应（红疹/呼吸急促/嘴唇肿胀），立即停食、通知急救教师评估，必要时拨打120并同步告知家长。';
+    plans.push({title:foodTitle, desc:foodDesc});
+  }
+
+  // 5. 工具安全 — 联动DIY+角色扮演+年龄
+  if(f.includes('DIY手工制作') || f.includes('角色扮演')){
+    var toolTitle = '操作工具安全管控';
+    var toolDesc = '儿童安全剪刀由教师统一发放和回收，使用前后各清点一次数量，确保零遗漏；';
+    if(isSmall) toolDesc += '小班幼儿不直接使用剪刀，改为撕贴/印章/贴纸等零工具操作；';
+    if(isLarge) toolDesc += '大班幼儿可在教师一对一监督下使用安全剪刀，每次不超过3人同时操作；';
+    if(isMixed) toolDesc += '混龄：大班使用剪刀、小班使用替代方式；';
+    toolDesc += '胶水/颜料选用幼儿专用无毒型（附安全认证），活动后引导幼儿洗手（七步洗手法）；';
+    if(f.includes('角色扮演')) toolDesc += ' 角色扮演服装道具不含小零件（纽扣/珠子），避免幼儿误吞。';
+    plans.push({title:toolTitle, desc:toolDesc});
+  }
+
+  // 6. 舞台/表演安全 — 联动才艺展示+场地
+  if(f.includes('才艺表演展示')){
+    var stageTitle = '表演区安全管控';
+    var stageDesc = '舞台区域铺设防滑垫，边缘设软质护栏或教师站位保护；服装避免过长拖尾防止绊倒；节目间换场控制在1分钟内，教师全程引导上下台；';
+    if(isOutdoor) stageDesc += '户外舞台搭建需在演出前1小时完成静置检查，电线全部贴地走线并覆盖线槽；';
+    if(isSmall) stageDesc += ' 小班表演环节每名幼儿上台须教师一对一护送，表演完毕立即带回座位区。';
+    plans.push({title:stageTitle, desc:stageDesc});
+  }
+
+  // 7. 拍照打卡区安全 — 联动拍照打卡+场地+人数
+  if(f.includes('主题拍照打卡')){
+    var photoTitle = '拍照打卡区秩序管理';
+    var photoDesc = '打卡区前设排队引导线，单次进入不超过2个家庭；背景板/道具框架确保稳固、无尖锐边角；';
+    if(totalPeople>100) photoDesc += '因参与人数达'+totalPeople+'人，增设拍照区志愿者1名维护秩序、控制拍摄时长（每组不超过2分钟）；';
+    if(isOutdoor) photoDesc += '户外打卡区避开阳光直射方向，避免照片逆光和幼儿中暑。';
+    plans.push({title:photoTitle, desc:photoDesc});
+  }
+
+  // 8. 颁奖区安全
+  if(f.includes('颁奖纪念品')){
+    plans.push({title:'颁奖环节安全管控',
+      desc:'颁奖台台阶处铺设防滑垫，每组上台不超过5名幼儿+1名教师陪护；纪念品/奖品（奖章、奖杯）确保无尖锐边缘、无易脱落小部件；奖状裁切边缘圆角处理。'+(
+      isLarge?' 大班幼儿可自行上台领奖，教师在场边跟进；':' 幼儿在教师引导下排队上台，每轮不超过3人。'
+      )});
+  }
+
+  // 9. 紧急疏散 — 联动场地+总人数
+  var evacTitle = '紧急疏散与突发事件处置';
+  var evacDesc = venue+'的疏散路线已实地踏勘，全体教师活动前完成口令演练（"集合——疏散"）；出入口全程保持畅通，不设锁闭；';
+  evacDesc += '疏散目的地：可容纳'+totalPeople+'人的安全集结点（'+(isOutdoor?'开阔广场/操场中央':'一楼大厅/幼儿园门口')+'）；';
+  if(totalPeople>150) evacDesc += '因人数较多，疏散按班级分批次进行，主班教师本班领队、配班教师押后，确认全员离场后再下一班；';
+  evacDesc += '突发事件类型及应对：火灾→断电→教师口令疏散；地震→钻桌下护头→震后有序撤离；踩踏→立刻暂停→教师形成人墙分流→逐区恢复。';
+  evacDesc += ' 通讯：园方对讲机+教师手机群双重保障，确保任一教师可在5秒内发出求助信号。';
+  plans.push({title:evacTitle, desc:evacDesc});
+
+  // 10. 特殊需求专项
+  if(special.length>20){
+    // Extract specific risks from special
+    var specialRisks = [];
+    if(special.indexOf('过敏')>-1) specialRisks.push('过敏管理');
+    if(special.indexOf('录像')>-1||special.indexOf('摄影')>-1||special.indexOf('直播')>-1) specialRisks.push('拍摄隐私');
+    if(special.indexOf('雨天')>-1||special.indexOf('天气')>-1) specialRisks.push('天气应变');
+    if(special.indexOf('花生')>-1) specialRisks.push('花生过敏');
+    if(specialRisks.length>0){
+      plans.push({title:'特殊需求专项预案 — '+specialRisks.join('、'),
+        desc:'根据活动备注"'+(special.length>80?special.substring(0,80)+'…':special)+'"已逐项落实至各对应安全条目中，班主任和保育教师对该项特殊要求知情并签字确认。'});
+    } else {
+      plans.push({title:'特殊需求专项响应',
+        desc:'活动备注：'+special+' —— 班主任已将此需求单独记录并传达给全体教师，活动当日由主班教师逐一核查落实。'});
+    }
+  }
+
+  return plans;
+}
+
+/* ============ PARENT NOTICE (独立模块) ============ */
+function buildParentNotice(d) {
+  var theme=d.theme, f=d.features, overview=d.overview||'';
+  var isOutdoor = d.venue.includes('操场')||d.venue.includes('户外')||d.venue.includes('广场');
+  var overviewFlavor = extractOverviewFlavor(overview);
+  var intro = '亲爱的家长朋友们，我们诚挚邀请您参与本次"'+theme+'"活动！'+(overviewFlavor?'本次活动以"'+overviewFlavor+'"为核心理念，':'')+'为保障活动顺利进行，请仔细阅读以下须知：';
+  var items = [];
+  items.push('【活动时间】'+d.actDate+'，预计'+d.duration+'；请提前15分钟到达"'+d.venue+'"完成签到');
+  if(isOutdoor||f.includes('亲子竞技游戏'))
+    items.push('【着装要求】幼儿请穿运动鞋（系带或粘扣款均可）、宽松运动服装，禁止穿皮鞋/高跟鞋/凉拖；'+(f.includes('亲子竞技游戏')?'参与亲子竞技的家长同样需着运动鞋，建议穿便于跑动的服装':'家长建议穿便于活动的平底鞋'));
+  else
+    items.push('【着装要求】幼儿穿着舒适便于活动的服装；'+(f.includes('才艺表演展示')?'有表演任务的幼儿请按节目单要求提前换好演出服装':'家长着装以舒适为主'));
+  var self = ['幼儿随身水杯（已装满水）'];
+  if(f.includes('DIY手工制作')) self.push('旧罩衣/围裙（手工活动可能接触颜料）');
+  if(f.includes('美食分享')) self.push('自带分享美食（请提前告知老师食材成分，避免常见过敏原）');
+  if(f.includes('才艺表演展示')) self.push('演出服装及道具（请提前与班主任确认）');
+  items.push('【自备物品】'+self.join('；')+'。');
+  if(f.includes('亲子竞技游戏'))
+    items.push('【家长参与】亲子竞技环节须全程陪同幼儿，请提前活动筋骨；比赛以鼓励参与为主，安全第一');
+  else if(f.includes('家长挑战赛'))
+    items.push('【家长参与】本次活动设有"'+theme+'"家长挑战赛，诚邀每家至少1位家长参加；观赛家长请在指定区域内观看');
+  else
+    items.push('【家长参与】观看环节请在指定家长区落座；带幼儿参与互动时请全程陪同，不离开幼儿视线');
+  items.push('【健康报备】如幼儿有食物过敏、哮喘、运动限制或其他特殊健康情况，请在活动前2天告知班主任，我们将提前做好个性化安排');
+  if(d.special.indexOf('摄影')>-1||d.special.indexOf('拍照')>-1||d.special.indexOf('录像')>-1)
+    items.push('【拍摄须知】活动现场有专职摄影留档；家长可同时自行拍摄，拍摄时请勿遮挡前排幼儿视线；精彩照片由班主任活动后统一发送至家长群');
+  else
+    items.push('【拍摄须知】欢迎家长自行拍摄留念；'+(f.includes('主题拍照打卡')?'"'+theme+'"打卡区全天开放，建议全家合影留念':'集体合影将在收尾时安排，请届时留步'));
+  if(isOutdoor) items.push('【天气提示】如遇恶劣天气提前1天通知调整方案；晴热天气请为幼儿涂抹防晒霜并自备遮阳帽');
+  items.push('【离场须知】活动结束后在签到区完成离场登记；未在接送名单上的人员接送幼儿须提前电话告知班主任，现场核实身份');
+  items.push('期待在"'+theme+'"活动中与您和孩子共同留下美好回忆！有任何疑问请联系班主任老师，谢谢配合！');
+  return {intro:intro, items:items};
+}
+
+/* ============ ALT PLANS（深度联动参数 + 建议方案） ============ */
+function buildAltPlans(d) {
+  var theme=d.theme, f=d.features, venue=d.venue, type=d.type, age=d.age,
+      duration=d.duration, special=d.special||'', childCount=parseInt(d.childCount)||60;
+  var isOutdoor = venue.includes('操场')||venue.includes('户外')||venue.includes('广场')||venue.includes('公园');
+  var isLong = duration.includes('全天');
+  var isSmall = age.includes('小班');
+  var plans = [];
+
+  // 1. 天气 — 联动场地+活动类型+特殊需求
+  if(isOutdoor || special.indexOf('雨天')>-1 || special.indexOf('室内')>-1 || special.indexOf('备选')>-1){
+    var weatherTrigger = '雨天/大风/极端高温（>35°C）';
+    var weatherSugg = '';
+    if(special.indexOf('雨天')>-1||special.indexOf('室内')>-1||special.indexOf('备选')>-1){
+      weatherSugg += '已按备注中的指示——"'+special+'"——执行。';
+    }
+    weatherSugg += '户外项目全部迁入'+(venue.indexOf('室内')>-1?venue:'多功能厅/各班教室')+'；竞技类改为桌面/地面游戏（主题投壶→桌面投骰子，接力跑→分组传物）；才艺表演改在室内大厅进行；舞台背景由横幅改为投影/手绘海报。建议提前一周在家长群公布"天气不影响的保证方案"，降低家长焦虑。';
+    var weatherAdvice = '核心思路：不是"取消活动"，而是"换空间不换体验"。教师提前一周让幼儿适应室内版活动流程，确保当日切换无缝。';
+    plans.push({trigger:weatherTrigger, tag:'天气', desc:weatherSugg, advice:weatherAdvice});
+  }
+
+  // 2. 超员 — 联动人数+场地容量
+  var expected = childCount+parseInt(d.parentCount)||0;
+  if(expected>0){
+    var overflowTrigger = '到场人数超出预期（>'+Math.round(expected*1.3)+'人）';
+    var overflowSugg = '按班级拆分为A/B两组分时段入场，每组间隔30分钟。A组先参与'+(f[0]||'主题活动')+'、B组在等候区观看'+(f[1]||'互动视频')+'等待轮换。增设"等候互动区"（吹泡泡/手指律动/绘本角），避免幼儿因排队无聊产生情绪。临时增调3-5名家长志愿者协助关卡衔接。';
+    var overflowAdvice = '超出预期说明活动吸引力强，不是坏事。教师心态上不要慌，分时拆组是成熟做法，家长也会理解。关键是等候区的内容要提前备好——不能让大家干等。';
+    plans.push({trigger:overflowTrigger, tag:'超员', desc:overflowSugg, advice:overflowAdvice});
+  }
+
+  // 3. 设备故障 — 联动才艺展示/拍照打卡/户外
+  if(f.includes('才艺表演展示') || type==='节日庆典' || special.indexOf('音响')>-1 || special.indexOf('直播')>-1 || special.indexOf('录像')>-1){
+    var equipTrigger = '音响/麦克风/投影设备故障';
+    var equipSugg = '备用蓝牙音箱×2（提前充满电）、手动扩音器×1。如表演中故障：教师打拍子继续，幼儿按排练节奏完成节目，场下家长集体拍掌打节奏救场；如投影故障：活动规则改用口头宣布+白板手写示意；直播中断：告知家长改为录播，结束后剪辑发送。';
+    var equipAdvice = '设备类问题的本质是"依赖单一硬件"，所以保底一定是"人来补"。提前和幼儿彩排无伴奏版本，他们反而觉得有趣。';
+    plans.push({trigger:equipTrigger, tag:'设备', desc:equipSugg, advice:equipAdvice});
+  }
+
+  // 4. 核心环节取消 — 联动各项亮点
+  var coreFeature = f[0];
+  if(coreFeature){
+    var cancelTrigger = '"'+theme+'"'+(coreFeature==='亲子竞技游戏'?'核心竞技':'核心环节')+'因突发原因无法进行';
+    var cancelSugg = '';
+    if(coreFeature==='亲子竞技游戏'){
+      cancelSugg = '切换为"'+theme+'"主题互动剧场：每组家庭抽签表演指定情境（如动物模仿/水果猜谜/歌曲接龙），无需道具、无需场地。教师即兴串场，家长和幼儿接力表演。核心体验——"亲子合作+趣味性"——完整保留，形式灵活切换。';
+    } else if(coreFeature==='才艺表演展示'){
+      cancelSugg = '临时改为"'+theme+'"主题故事会：各班幼儿按组讲述与主题相关的故事或分享自己对主题的理解（可提前在班级活动中积累素材），教师补充引导。这个替换保留了"表达展示"的内核。';
+    } else if(coreFeature==='DIY手工制作'){
+      cancelSugg = '改为集体"'+theme+'"涂色画长卷：铺开大幅白纸，全组幼儿和家长共同上色创作，工具只需彩笔/颜料。零准备即可启动。';
+    } else {
+      cancelSugg = '改为"'+theme+'"集体游戏（如主题小火车/模仿秀/猜猜谁），教师随时可发起，无需任何道具。';
+    }
+    var cancelAdvice = '取消核心环节是大忌，所以备选方案一定要"零准备可启动"。最好是早就在班级活动里玩过、幼儿熟悉的游戏/形式——熟悉感本身就是安抚剂。';
+    plans.push({trigger:cancelTrigger, tag:'替代', desc:cancelSugg, advice:cancelAdvice});
+  }
+
+  // 5. 幼儿情绪 — 联动年龄段
+  var emotionTrigger = isSmall?'多名小班幼儿集体哭闹/找家长':'多名幼儿出现情绪波动/哭闹/焦躁';
+  var emotionSugg = '教师立即按下"暂停信号"（双手交叉向上的手势，幼儿在班级活动中已熟悉）：全体暂停当前环节，播放幼儿熟悉的安抚音乐（建议曲目：班级日常午睡音乐），各班教师回归本班区域一对一安抚；家长可进入安抚区配合，但不强行"替孩子完成"——教师引导家长蹲下身、抱一抱，安静陪伴而不是着急催促。调整节奏后，可选择"轻量续场"：缩减为1-2个安静环节（故事/拼图/自由绘画），也可提前收尾。';
+  var emotionAdvice = '幼儿情绪崩盘不是失败，是正常现象。关键在于"教师不慌、家长不催"。提前在家长须知里告知"如出现情绪波动会有暂停机制"，让家长心理有准备。'+(isSmall?' 小班尤其容易连锁反应——一个哭全组哭，所以教师第一时间分头安抚、打断连锁传播，比"硬撑"重要得多。':'');
+  plans.push({trigger:emotionTrigger, tag:'情绪', desc:emotionSugg, advice:emotionAdvice});
+
+  // 6. 物料不足 — 联动DIY+角色扮演+总人数
+  if(f.includes('DIY手工制作') || f.includes('角色扮演') || f.includes('美食分享')){
+    var matTrigger = f.includes('DIY手工制作')?'手工材料不足/耗材超预期消耗':(f.includes('美食分享')?'自带美食数量不足':'道具/物料短缺');
+    var matSugg = '核心原则：变"单份制作"为"集体共创"。缺手工材料→改单人作品为集体大画/拼接巨幅，材料转化为"每人贡献一小块"；缺美食→改为"分享品鉴"模式（每份分成小块，轮流品尝，减少消耗量）；缺道具→教师现场用现有的A4纸+彩笔即兴制作替代道具，发动幼儿参与制作本身就是一个新环节。';
+    var matAdvice = '物料不足往往比充足更能激发创意。建议日常就储备"万能替代箱"：大卷白纸、彩色笔、毛线、废旧纸盒——这些都是零成本万能物料，什么活动都能顶上。';
+    plans.push({trigger:matTrigger, tag:'物料', desc:matSugg, advice:matAdvice});
+  }
+
+  // 7. 时长超支 — 联动时长+人数
+  var timeTrigger = '活动时间严重超支（超过原计划30%以上）';
+  var timeSugg = '优先保障'+(f.includes('颁奖纪念品')?'颁奖':'合影')+'环节完整性——这是活动的"仪式终章"，不能砍。然后对中间环节做三选一压缩：a)缩短单站体验时间但保留所有站点，b)合并相似站点，c)将个别站点转为"离场前自由体验"。如超时导致幼儿疲劳，插入5分钟"安静环节"（全员坐下、闭眼、听一个短故事）作为缓冲再继续。';
+  var timeAdvice = '活动不是越长越好，特别是对于幼儿。宁可提前结束让大家意犹未尽，也不要超时拖到孩子精疲力竭。教师手上要有一份"可砍环节清单"——标记哪些可以放弃、哪些必须保留。';
+  plans.push({trigger:timeTrigger, tag:'时间', desc:timeSugg, advice:timeAdvice});
+
+  return plans;
+}
+
+/* ============ RENDER ============ */
+var currentPlanData = null;
+
+function renderPlan(d) {
+  currentPlanData = d;
+  // Use user's overview if provided, otherwise auto-generate
+  var overviewText = d.overview || (function(){var ov=buildOverview(d);return ov.p1+'\n\n'+ov.p2;})();
+  // Split overview into paragraphs for display (handle \n\n as paragraph separators)
+  var overviewParagraphs = overviewText.split(/\n\s*\n/).filter(function(p){return p.trim();});
+  var obj = buildObjectives(d);
+  var steps = buildFlowSteps(d);
+  var mats = buildMaterials(d);
+  var saf = buildSafety(d);
+  var ntc = buildParentNotice(d);
+  var alt = buildAltPlans(d);
+  var staff = buildStaff(d);
+  var phaseLabel = {warm:'暖场', main:'主活动', end:'收尾'};
+
+  var flowHTML = steps.map(function(s,i){
+    return '<div class="flow-card">'+
+      '<div class="flow-card-bar">'+
+        '<span class="step-num">步骤 '+(i+1)+'</span>'+
+        '<span class="step-title">'+s.title+'</span>'+
+        '<span class="step-badge b-'+s.phase+'">'+phaseLabel[s.phase]+'</span>'+
+        (s.feat||[]).map(function(ft){return '<span class="step-badge b-feature">'+ft+'</span>';}).join('')+
+        '<span class="bar-actions">'+
+          '<button class="btn btn-tiny btn-ghost" title="上移" onclick="moveStepItem(this,-1)">▲</button>'+
+          '<button class="btn btn-tiny btn-ghost" title="下移" onclick="moveStepItem(this,1)">▼</button>'+
+          '<button class="btn btn-tiny btn-outline-danger" title="删除" onclick="deleteStepItem(this)">×</button>'+
+        '</span>'+
+      '</div>'+
+      '<div class="flow-card-body">'+
+        '<div class="fc-row">'+
+          '<div class="fc-field"><span class="fc-label">环节时长</span><span class="fc-val">'+s.dur+'</span></div>'+
+          '<div class="fc-field"><span class="fc-label">负责职位</span><span class="fc-val">'+s.resp+'</span></div>'+
+          (s.feat&&s.feat.length>0?'<div class="fc-field"><span class="fc-label">对应特色设计</span><span class="fc-val">'+s.feat.join('、')+'</span></div>':'')+
+        '</div>'+
+        '<div class="flow-card-desc">'+s.desc+'</div>'+
+        (s.warn?'<div class="flow-card-warn">⚠️ '+s.warn+'</div>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  // Materials table
+  var catDefs = [
+    {key:'teach', label:'教具类', dot:'md-teach', desc:'教学用具、操作工具、测量设备等可重复使用物品'},
+    {key:'consum', label:'耗材类', dot:'md-consum', desc:'一次性消耗物品，活动后需补充'},
+    {key:'venue', label:'场地类', dot:'md-venue', desc:'场地布置装饰、分区设置、氛围营造物料'},
+    {key:'parent', label:'家长自备类', dot:'md-parent', desc:'需提前通知家长自行携带的物品'}
+  ];
+  var matsHTML = catDefs.map(function(c){
+    var items = mats[c.key]||[];
+    if(!items.length) return '';
+    return '<div class="mat-cat-section">'+
+      '<div class="mat-cat-title"><span class="mat-cat-dot '+c.dot+'"></span>'+c.label+' <span style="font-weight:400;color:var(--text-muted);font-size:11px">— '+c.desc+'</span></div>'+
+      '<table class="mat-table"><thead><tr><th style="width:42%">物料名称</th><th style="width:28%">使用环节</th><th>低成本替代方案</th></tr></thead><tbody>'+
+      items.map(function(it){
+        return '<tr><td>'+it.name+'</td><td class="mat-step">'+it.step+'</td><td class="mat-alt">'+(it.alt||'—')+'</td></tr>';
+      }).join('')+
+      '</tbody></table></div>';
+  }).join('');
+
+  // Staff cards with per-card copy
+  var staffHTML = staff.map(function(s, idx){
+    return '<div class="staff-card" id="staffCard'+idx+'">'+
+      '<div class="staff-role"><span class="staff-role-dot" style="background:'+s.color+'"></span>'+s.role+
+        '<button class="btn btn-tiny btn-ghost" style="margin-left:auto;font-size:10px" onclick="copyStaffCard('+idx+')" title="复制此项分工">📋</button>'+
+      '</div>'+
+      '<div class="staff-name">'+s.name+'</div>'+
+      s.duties.map(function(g){
+        return '<div class="staff-duty-group">'+
+          '<div class="staff-duty-group-label">'+g.phase+'</div>'+
+          '<ul class="staff-duties">'+g.items.map(function(it){return '<li>'+it+'</li>';}).join('')+'</ul>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }).join('');
+
+  // Build full plan
+  var html =
+'<div class="plan-card">'+
+'  <div class="plan-header">'+
+'    <div class="plan-badge">'+d.type+' · '+d.age+'</div>'+
+'    <div class="plan-main-title">「'+d.theme+'」</div>'+
+'    <div class="plan-subtitle">幼儿园活动落地方案 · 深度参数绑定版</div>'+
+'    <div class="plan-meta">'+
+'      <div class="plan-meta-item">📅 '+d.actDate+'</div>'+
+'      <div class="plan-meta-item">📍 '+d.venue+'</div>'+
+'      <div class="plan-meta-item">⏱ '+d.duration+'</div>'+
+'      <div class="plan-meta-item">👦 幼儿 '+d.childCount+'</div>'+
+'      <div class="plan-meta-item">👨‍👩‍👧 家长 '+d.parentCount+'</div>'+
+'    </div>'+
+'  </div>'+
+'  <div class="plan-body">'+
+
+/* ① 活动内容概述（用户填写/全方案总纲） */
+'<div class="plan-section" data-module="overview">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-orange">📝</div>'+
+'    <div><div class="section-title">活动内容概述</div><div class="section-sub">核心主旨、特色亮点与整体形式 —— 全方案生成基准</div></div>'+
+'  </div>'+
+'  <div style="background:#FEF7ED;border:1px solid #FDE68A;border-radius:10px;padding:20px 24px">'+
+    overviewParagraphs.map(function(p){return '<p style="font-size:14px;color:#78350F;line-height:1.85;margin:0 0 14px">'+p.replace(/\n/g,'<br>')+'</p>';}).join('')+
+    (d.features.length>0?'<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px">'+d.features.map(function(ff){return '<span style="background:var(--accent);color:white;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:500">'+ff+'</span>';}).join('')+'</div>':'')+
+    (d.special?'<div style="margin-top:12px;font-size:12px;color:#92400E;background:rgba(245,166,35,0.06);border-radius:6px;padding:10px 14px">🔖 特殊说明：'+d.special+'</div>':'')+
+'  </div>'+
+'</div>'+
+
+/* ② 核心目标 */
+'<div class="plan-section" data-module="objectives">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-blue">🎯</div>'+
+'    <div><div class="section-title">核心目标</div><div class="section-sub">幼儿 · 家长 · 教师，三类人群各有侧重</div></div>'+
+'  </div>'+
+'  <div class="obj-grid">'+
+'    <div class="obj-card" style="background:#EBF3FC;border-color:#C5D9F2">'+
+'      <div class="obj-label" style="color:#4A90E2">幼儿目标</div>'+
+'      <ul class="obj-list">'+obj.child.map(function(o){return '<li>'+o+'</li>';}).join('')+'</ul>'+
+'    </div>'+
+'    <div class="obj-card" style="background:#F0FDF5;border-color:#BBF7D0">'+
+'      <div class="obj-label" style="color:#22C55E">家长目标</div>'+
+'      <ul class="obj-list">'+obj.parent.map(function(o){return '<li>'+o+'</li>';}).join('')+'</ul>'+
+'    </div>'+
+'    <div class="obj-card" style="background:#FEF7ED;border-color:#FDE68A">'+
+'      <div class="obj-label" style="color:#D97706">教师目标</div>'+
+'      <ul class="obj-list">'+obj.teacher.map(function(o){return '<li>'+o+'</li>';}).join('')+'</ul>'+
+'    </div>'+
+'  </div>'+
+'</div>'+
+
+/* ③ 时间地点 */
+'<div class="plan-section" data-module="time-location">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-teal">🗓</div>'+
+'    <div><div class="section-title">时间 & 地点</div><div class="section-sub">基本信息一览</div></div>'+
+'  </div>'+
+'  <div class="time-loc-grid">'+
+'    <div class="tlg-card"><div class="tlg-label">活动时间</div><div class="tlg-val">'+d.actDate+'</div><div class="tlg-extra">持续 '+d.duration+'，请提前15分钟到场</div></div>'+
+'    <div class="tlg-card"><div class="tlg-label">活动地点</div><div class="tlg-val">'+d.venue+'</div><div class="tlg-extra">幼儿 '+d.childCount+'，家长 '+d.parentCount+'</div></div>'+
+'  </div>'+
+'</div>'+
+
+/* ④ 活动流程（可编辑卡片） */
+'<div class="plan-section" data-module="flow" id="flowSection">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-orange">📋</div>'+
+'    <div><div class="section-title">详细活动流程</div><div class="section-sub">每环节独立成块｜支持增删调整｜深度绑定「'+d.theme+'」主题与亮点</div></div>'+
+'  </div>'+
+'  <div class="flow-list" id="flowList">'+flowHTML+'</div>'+
+'  <div class="flow-add"><button class="btn btn-secondary btn-sm" onclick="addFlowStep()">＋ 新增环节</button></div>'+
+'</div>'+
+
+/* ⑤ 物料清单（4类表格） */
+'<div class="plan-section" data-module="materials">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-teal">📦</div>'+
+'    <div><div class="section-title">物料清单</div><div class="section-sub">教具类 · 耗材类 · 场地类 · 家长自备类 &nbsp;|&nbsp; 含使用环节与低成本替代方案</div></div>'+
+'  </div>'+
+  matsHTML+
+'</div>'+
+
+/* ⑥ 人员分工（严格匹配选中职位） */
+'<div class="plan-section" data-module="staff">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-purple">👥</div>'+
+'    <div><div class="section-title">人员分工</div><div class="section-sub">筹备 · 执行 · 收尾 全流程覆盖｜责任到人精准分配</div></div>'+
+'  </div>'+
+'  <div class="staff-grid">'+staffHTML+'</div>'+
+'</div>'+
+
+/* ⑦ 安全预案 */
+'<div class="plan-section" data-module="safety">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-red">🛡️</div>'+
+'    <div><div class="section-title">安全预案</div><div class="section-sub">针对「'+d.theme+'」活动场景专项制定</div></div>'+
+'  </div>'+
+'  <div class="safety-list">'+
+    saf.map(function(s,i){return '<div class="safety-item"><div class="safety-num">'+(i+1)+'</div><div class="safety-body"><div class="safety-ttl">'+s.title+'</div><div class="safety-desc">'+s.desc+'</div></div></div>';}).join('')+
+'  </div>'+
+'</div>'+
+
+/* ⑧ 家长须知（独立模块 + 单独复制按钮） */
+'<div class="plan-section" data-module="parent-notice">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-amber">💌</div>'+
+'    <div><div class="section-title">家长须知</div><div class="section-sub">独立模块 · 可直接复制发送家长群</div></div>'+
+'  </div>'+
+'  <button class="btn btn-tiny btn-ghost section-copy-btn" onclick="copyParentNotice()">📋 复制本模块</button>'+
+'  <div class="notice-wrap" id="parentNoticeBlock">'+
+'    <div class="notice-hd">📢 「'+d.theme+'」活动家长须知'+
+'      <button class="btn btn-tiny btn-ghost" onclick="copyParentNotice()">📋 复制</button></div>'+
+'    <div class="notice-intro">'+ntc.intro+'</div>'+
+'    <ul class="notice-items">'+ntc.items.map(function(it){return '<li>'+it+'</li>';}).join('')+'</ul>'+
+'  </div>'+
+'</div>'+
+
+/* ⑨ 备选方案 */
+'<div class="plan-section" data-module="alternatives">'+
+'  <div class="section-header">'+
+'    <div class="section-icon s-gray">🔄</div>'+
+'    <div><div class="section-title">备选方案</div><div class="section-sub">突发情况应对 + 具体执行建议｜深度绑定本次活动参数</div></div>'+
+'  </div>'+
+'  <div class="alt-grid">'+
+    alt.map(function(a){return '<div class="alt-item"><div class="alt-title">触发条件：'+a.trigger+' <span class="alt-tag">'+a.tag+'</span></div><div class="alt-desc"><strong>应对方案：</strong>'+a.desc+'</div>'+(a.advice?'<div class="alt-desc" style="margin-top:8px;color:#8B5CF6;font-size:13px;background:#F5F3FF;padding:10px 14px;border-radius:6px"><strong>💡 建议：</strong>'+a.advice+'</div>':'')+'</div>';}).join('')+
+'  </div>'+
+'</div>'+
+
+'</div>'+
+'<div class="plan-footer">'+
+'  <div class="footer-text">📄 「'+d.theme+'」活动方案 · 深度参数绑定版 · 可根据实际情况调整</div>'+
+'  <div class="footer-text">生成时间：'+new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'})+'</div>'+
+'</div></div>';
+
+  return html;
+}
+
+/* ============ FLOW STEP CRUD (DOM-based, no stale indices) ============ */
+function renumberSteps() {
+  var cards = document.querySelectorAll('#flowList .flow-card');
+  cards.forEach(function(card, i){
+    var numEl = card.querySelector('.step-num');
+    if(numEl) numEl.textContent = '步骤 '+(i+1);
+  });
+}
+function addFlowStep() {
+  if(!currentPlanData) return;
+  var cards = document.querySelectorAll('#flowList .flow-card');
+  var nextNum = cards.length + 1;
+  var card = document.createElement('div');
+  card.className = 'flow-card';
+  card.innerHTML =
+    '<div class="flow-card-bar">'+
+      '<span class="step-num">步骤 '+nextNum+'</span>'+
+      '<span class="step-title" contenteditable="true">新环节标题（点击编辑）</span>'+
+      '<span class="step-badge b-main">新增</span>'+
+      '<span class="bar-actions">'+
+        '<button class="btn btn-tiny btn-ghost" onclick="moveStepItem(this,-1)">▲</button>'+
+        '<button class="btn btn-tiny btn-ghost" onclick="moveStepItem(this,1)">▼</button>'+
+        '<button class="btn btn-tiny btn-outline-danger" onclick="deleteStepItem(this)">×</button>'+
+      '</span>'+
+    '</div>'+
+    '<div class="flow-card-body">'+
+      '<div class="fc-row">'+
+        '<div class="fc-field"><span class="fc-label">环节时长</span><span class="fc-val" contenteditable="true">10分钟</span></div>'+
+        '<div class="fc-field"><span class="fc-label">负责职位</span><span class="fc-val" contenteditable="true">主班教师</span></div>'+
+        '<div class="fc-field"><span class="fc-label">对应特色设计</span><span class="fc-val" contenteditable="true">标注此环节对应的活动亮点</span></div>'+
+      '</div>'+
+      '<div class="flow-card-desc" contenteditable="true">在此填写环节具体描述，需紧扣活动主题，适配幼儿年龄段。</div>'+
+      '<div class="flow-card-warn" contenteditable="true">⚠️ 在此填写本环节的安全注意事项</div>'+
+    '</div>';
+  document.getElementById('flowList').appendChild(card);
+  showToast('新环节已添加，可直接编辑内容');
+}
+function moveStepItem(el, dir) {
+  var card = el.closest('.flow-card');
+  var list = document.getElementById('flowList');
+  if(dir<0) { var prev = card.previousElementSibling; if(prev) list.insertBefore(card,prev); }
+  else { var next = card.nextElementSibling; if(next) list.insertBefore(next,card); }
+  renumberSteps();
+  showToast('已调整顺序');
+}
+function deleteStepItem(el) {
+  var cards = document.querySelectorAll('#flowList .flow-card');
+  if(cards.length<=2) { showToast('至少保留2个环节'); return; }
+  el.closest('.flow-card').remove();
+  renumberSteps();
+  showToast('环节已删除，编号已自动更新');
+}
+
+/* ============ COPY & EXPORT ============ */
+function copyFullPlan() {
+  var el = document.getElementById('planOutput');
+  if(!el||el.style.display==='none'){showToast('请先生成方案');return;}
+  navigator.clipboard.writeText(el.innerText).then(function(){showToast('全文已复制到剪贴板');});
+}
+function copyParentNotice() {
+  var el = document.getElementById('parentNoticeBlock');
+  if(!el){showToast('请先生成方案');return;}
+  navigator.clipboard.writeText(el.innerText).then(function(){showToast('家长须知已复制，可直接粘贴至家长群');});
+}
+function copyStaffCard(idx) {
+  var el = document.getElementById('staffCard'+idx);
+  if(!el){showToast('请先生成方案');return;}
+  navigator.clipboard.writeText(el.innerText).then(function(){showToast('此项分工已复制到剪贴板');});
+}
+
+function exportDocument() {
+  var el = document.getElementById('planOutput');
+  if(!el||el.style.display==='none'){showToast('请先生成方案');return;}
+  var content = el.outerHTML;
+  var htmlDoc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>'
+    +(currentPlanData?currentPlanData.theme:'活动方案')+'</title><style>'
+    +'body{font-family:PingFang SC,Microsoft YaHei,sans-serif;max-width:900px;margin:0 auto;padding:24px;color:#334155;line-height:1.7;background:#F8FAFC}'
+    +'.plan-card{border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;background:white;box-shadow:0 2px 12px rgba(0,0,0,0.06)}'
+    +'.plan-header{background:linear-gradient(135deg,#4A90E2,#6AA8F0);color:white;padding:28px 36px}'
+    +'.plan-header h1{font-size:22px;font-weight:600;margin:0 0 5px;letter-spacing:0.02em}'
+    +'.plan-header .badge{display:inline-block;background:rgba(255,255,255,0.20);border-radius:20px;padding:4px 14px;font-size:12px;margin-bottom:12px;font-weight:500}'
+    +'.plan-header .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:12px;opacity:0.90}'
+    +'.plan-section{padding:24px 36px;border-bottom:1px solid #E2E8F0}'
+    +'.section-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}'
+    +'.section-title{font-size:16px;font-weight:500;color:#334155}'
+    +'.section-sub{font-size:12px;color:#94A3B8;margin-top:2px}'
+    +'.flow-card{border:1px solid #E2E8F0;border-radius:10px;background:white;margin-bottom:14px;overflow:hidden}'
+    +'.flow-card-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#F8FAFC;border-bottom:1px solid #E2E8F0}'
+    +'.flow-card-bar .step-num{font-size:11px;font-weight:700;color:#4A90E2;background:#EBF3FC;padding:2px 8px;border-radius:4px}'
+    +'.flow-card-bar .step-title{font-size:13px;font-weight:600;flex:1;color:#334155}'
+    +'.step-badge{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600}'
+    +'.b-warm{background:#FEF7ED;color:#F5A623}.b-main{background:#EBF3FC;color:#4A90E2}.b-end{background:#F0FDF5;color:#22C55E}.b-feature{background:#F5F3FF;color:#8B5CF6}'
+    +'.flow-card-body{padding:14px 18px 16px}'
+    +'.fc-row{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}'
+    +'.fc-label{font-size:10px;font-weight:600;color:#94A3B8;text-transform:uppercase}'
+    +'.fc-val{font-size:13px;font-weight:500;color:#334155}'
+    +'.flow-card-desc{font-size:13px;color:#94A3B8;line-height:1.75}'
+    +'.flow-card-warn{font-size:12px;color:#D97706;margin-top:8px;background:#FFFBE6;padding:8px 12px;border-radius:6px}'
+    +'.mat-cat-section{margin-bottom:18px}'
+    +'.mat-cat-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;color:#334155}'
+    +'.mat-cat-dot{width:10px;height:10px;border-radius:50%}'
+    +'.md-teach{background:#4A90E2}.md-consum{background:#F5A623}.md-venue{background:#22C55E}.md-parent{background:#8B5CF6}'
+    +'.mat-table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden}'
+    +'.mat-table th{text-align:left;padding:9px 14px;background:#F8FAFC;color:#94A3B8;font-weight:600;font-size:11px;text-transform:uppercase;border-bottom:1px solid #E2E8F0}'
+    +'.mat-table td{padding:9px 14px;border-bottom:1px solid #E2E8F0;color:#334155}'
+    +'.mat-step{font-size:12px;color:#4A90E2;font-weight:500}'
+    +'.mat-alt{font-size:12px;color:#94A3B8;font-style:italic}'
+    +'.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}'
+    +'.staff-card{border:1px solid #E2E8F0;border-radius:10px;padding:16px;background:white}'
+    +'.staff-role{font-size:12px;font-weight:600;color:#94A3B8;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:8px}'
+    +'.staff-name{font-size:14px;font-weight:600;margin-bottom:12px;color:#334155}'
+    +'.staff-duty-group{margin-bottom:8px}'
+    +'.staff-duty-group-label{font-size:11px;font-weight:600;color:#4A90E2;text-transform:uppercase;margin-bottom:4px}'
+    +'.staff-duties{list-style:none;padding:0;margin:0}'
+    +'.staff-duties li{font-size:12px;color:#94A3B8;padding:2px 0 2px 14px;position:relative;line-height:1.7}'
+    +'.staff-duties li::before{content:"→";position:absolute;left:0;color:#4A90E2;font-size:9px}'
+    +'.safety-item{display:flex;gap:14px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:14px 16px;margin-bottom:10px}'
+    +'.safety-num{width:24px;height:24px;background:#EF4444;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}'
+    +'.safety-ttl{font-weight:600;color:#DC2626;margin-bottom:4px}'
+    +'.safety-desc{color:#94A3B8;font-size:13px;line-height:1.75}'
+    +'.notice-wrap{background:#FFFBE6;border:1px solid #FDE68A;border-radius:10px;padding:20px 24px}'
+    +'.notice-hd{font-size:14px;font-weight:600;color:#92400E;margin-bottom:12px;display:flex;justify-content:space-between}'
+    +'.notice-intro{font-size:13px;color:#78350F;line-height:1.85;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed rgba(146,64,14,0.15)}'
+    +'.notice-items{list-style:none;padding:0}'
+    +'.notice-items li{font-size:13px;color:#78350F;padding:4px 0 4px 20px;position:relative;line-height:1.75}'
+    +'.notice-items li::before{content:"✓";position:absolute;left:0;color:#22C55E;font-size:11px;font-weight:700}'
+    +'.alt-item{border:1px solid #E2E8F0;border-radius:10px;padding:16px 20px;background:#F8FAFC;margin-bottom:12px}'
+    +'.alt-title{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px;color:#334155}'
+    +'.alt-tag{font-size:11px;background:#F5F3FF;color:#8B5CF6;border-radius:5px;padding:2px 8px;font-weight:600}'
+    +'.alt-desc{font-size:13px;color:#94A3B8;line-height:1.75}'
+    +'.plan-footer{padding:16px 36px;background:#F8FAFC;border-top:1px solid #E2E8F0;font-size:12px;color:#94A3B8;display:flex;justify-content:space-between}'
+    +'.obj-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}'
+    +'.obj-card{border-radius:10px;padding:16px;border:1px solid transparent}'
+    +'.obj-label{font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:10px}'
+    +'.obj-list{list-style:none;padding:0}'
+    +'.obj-list li{font-size:13px;padding:2px 0 2px 14px;position:relative;line-height:1.7;color:#334155}'
+    +'.obj-list li::before{content:"·";position:absolute;left:0;font-weight:700;opacity:0.5}'
+    +'@media print{body{padding:0;background:white}.bar-actions,.flow-add,.flow-card-warn[contenteditable]{display:none!important}}'
+    +'</style></head><body>'+el.innerHTML+'</body></html>';
+  var blob = new Blob([htmlDoc], {type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = (currentPlanData?currentPlanData.theme:'活动方案')+'.html';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('文档已下载，可用浏览器打开或直接打印');
+}
+
+/* ============ GENERATE ============ */
+function autoGenOverview() {
+  var d = readParams();
+  var ov = buildOverview(d);
+  document.getElementById('overview').value = ov.p1 + '\n\n' + ov.p2;
+  showToast('概述已自动生成，可自由修改');
+}
+function generatePlan() {
+  var btn = document.getElementById('genBtn');
+  btn.innerHTML = '<span class="spinner"></span> 生成中...';
+  btn.disabled = true;
+  setTimeout(function(){
+    var d = readParams();
+    var html = renderPlan(d);
+    document.getElementById('emptyState').style.display = 'none';
+    var out = document.getElementById('planOutput');
+    out.innerHTML = html;
+    out.style.display = 'block';
+    btn.innerHTML = '✨ 重新生成方案';
+    btn.disabled = false;
+    document.getElementById('previewPanel').scrollTo({top:0,behavior:'smooth'});
+    showToast('专属方案生成成功！可调整流程、复制模块、导出文档');
+  }, 400);
+}
+
+window.addEventListener('load', function(){
+  autoGenOverview();
+  setTimeout(generatePlan,400);
+});
+</script>
+</body>
+</html>
